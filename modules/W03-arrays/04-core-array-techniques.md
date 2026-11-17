@@ -1,122 +1,24 @@
 # Core Array Techniques
 
-Now that we understand how arrays are stored in memory and the exact cost of Python's built-in operations, we can start writing our own optimized algorithms. 
+---
 
-To pass technical interviews, you cannot rely entirely on Python's built-in functions. Interviewers want to see if you can manipulate data manually. In this section, we will look at two foundational array techniques: **In-Place Swapping** and **Prefix Sums**.
+## Learning Objectives
+
+By the end of this topic, you will be able to:
+
+- Evaluate **in-place vs. out-of-place algorithms** as an engineering trade-off between memory conservation ($O(1)$) and data immutability ($O(N)$).
+- Implement array rotation using two distinct techniques: **out-of-place slicing** ($O(N)$ space) and **in-place three reversals** ($O(1)$ space).
+- Remove duplicates from a sorted array in-place using a single scan write-index loop in $O(N)$ time and $O(1)$ space.
+- Merge two sorted arrays into a new combined sorted array using simple index tracking loops in $O(N + M)$ time.
+- Construct a **Prefix Sum array with a leading zero** and implement an $O(1)$ `range_sum` query function that cleanly handles range queries starting at index 0.
 
 ---
 
-## 1. The Classic Swap
+## Overview
 
-How do you swap two elements in an array? If you simply say `array[0] = array[1]`, you have destroyed the original value at `array[0]`.
+Mastering arrays requires more than knowing how to loop through them or calling built-in library methods. In technical interviews and real-world system design, engineers must manipulate arrays directly to achieve strict performance targets.
 
-In most programming languages, you have to use a temporary variable to hold one of the values while you overwrite it.
-
-```python
-# The standard programming swap
-def swap_standard(arr, i, j):
-    temp = arr[i]       # Hold the value safely
-    arr[i] = arr[j]     # Overwrite the first slot
-    arr[j] = temp       # Put the held value in the second slot
-```
-
-### Python's Swap Shortcut
-Python provides a very clean, "Pythonic" way to swap two variables on a single line without explicitly creating a `temp` variable. Under the hood, Python is essentially creating a temporary tuple and unpacking it.
-
-```python
-def swap_pythonic(arr, i, j):
-    arr[i], arr[j] = arr[j], arr[i]
-```
-
----
-
-## 2. In-Place Reversal (Preview to Two-Pointers)
-
-A common interview question is to reverse an array *in-place*. 
-- **Out-of-place (Bad):** You create an empty list, loop backwards through the original, and `.append()` to the new list. This takes $O(N)$ auxiliary space.
-- **In-place (Good):** You modify the original array without creating a new one. This takes $O(1)$ auxiliary space.
-
-We can achieve this by combining our Swap technique with a simple Two-Pointer logic (which we will cover fully next week). We place a pointer at the start and a pointer at the end, swap their values, and move them towards the middle.
-
-```python
-def reverse_in_place(arr):
-    left = 0
-    right = len(arr) - 1
-    
-    while left < right:
-        # Swap the outer edges
-        arr[left], arr[right] = arr[right], arr[left]
-        # Move pointers inward
-        left += 1
-        right -= 1
-        
-    return arr
-```
-This algorithm reverses the array in **$O(N)$ Time** and **$O(1)$ Space**.
-
----
-
-## 3. Prefix Sums
-
-Imagine you have an array of daily sales data for a year (365 integers). Your boss asks you for the total sales between Day 10 and Day 20. Then they ask for the total between Day 50 and Day 100. 
-
-If you write a standard loop for every query, the time complexity is $O(N)$ for every single question. If they ask 10,000 questions, the total time is $O(Q \times N)$ where Q is the number of queries.
-
-We can optimize this heavily using a **Prefix Sum Array**. 
-A prefix sum array stores the *running total* of all elements up to that index.
-
-**Original Array:** `[2, 4, 1, 5, 3]`
-**Prefix Sum Array:** `[2, 6, 7, 12, 15]`
-
-Why is this useful? If we want the sum of indices 1 through 3 (`4 + 1 + 5 = 10`), we don't have to loop. We just take the prefix sum at index 3 (`12`) and subtract the prefix sum just before our range at index 0 (`2`). 
-$12 - 2 = 10$.
-
-By building the Prefix Sum array once (which takes $O(N)$ time), we can now answer an infinite number of sum queries in **$O(1)$ Constant Time**!
-
----
-
-## Try it Yourself
-
-**Scenario:** You need to build a Prefix Sum array in Python.
-
-Write a function `build_prefix(arr)` that takes an array and returns a new array where every element is the running total. 
-
-*Your Spec:*
-1. Create a new array called `prefix`.
-2. Keep a `running_total` variable starting at 0.
-3. Loop through the original array.
-4. For each number, add it to the `running_total`.
-5. Append the `running_total` to the `prefix` array.
-6. Return `prefix`.
-
-```python
-def build_prefix(arr):
-    prefix = []
-    running_total = 0
-    for num in arr:
-        running_total += num
-        prefix.append(running_total)
-    return prefix
-
-assert build_prefix([2, 4, 1, 5, 3]) == [2, 6, 7, 12, 15]
-print("Prefix sum successful!")
-```
-```text
-Prefix sum successful!
-```
-
----
-
-## Common Mistakes
-
-- **Using `.reverse()` in an interview:** If an interviewer asks you to reverse an array, they usually want to see you write the Two-Pointer logic shown above. If you just write `arr.reverse()`, they will ask you to do it again manually.
-- **Recomputing sums in a loop:** Anytime you see a problem asking you to repeatedly sum a subarray or calculate a running balance, your brain should immediately think "Prefix Sums". Writing a loop inside another loop for this will result in a $O(N^2)$ Time Limit Exceeded error.
-
----
-
-## Key Takeaway
-
-Arrays are powerful when manipulated correctly. **In-place operations** allow you to modify arrays (like reversing them) using only $O(1)$ auxiliary space by swapping values. **Prefix sums** are a classic technique where you spend $O(N)$ time upfront to pre-calculate running totals, which allows you to answer complex subarray sum queries instantly in $O(1)$ time. 
+In this lesson, we master foundational array problem-solving patterns: comparing in-place versus out-of-place trade-offs, rotating arrays, deduplicating sorted lists, merging sorted collections, and answering range queries in instant $O(1)$ time using zero-padded prefix sums.
 
 ---
 
@@ -124,11 +26,249 @@ Arrays are powerful when manipulated correctly. **In-place operations** allow yo
 
 | Term | Meaning |
 |---|---|
-| **In-Place Modification** | Altering the contents of a data structure directly without creating a new copy ($O(1)$ space). |
-| **Two-Pointer Technique** | Using two variables to keep track of two different indices in an array simultaneously. |
-| **Prefix Sum** | An array that stores the cumulative sum of the elements of a given array up to each index. |
+| **In-Place Modification** | Transforming the input collection directly using $O(1)$ auxiliary memory, without allocating duplicate arrays. |
+| **Out-of-Place Modification** | Creating and returning a brand new collection, preserving the original input unchanged while consuming $O(N)$ memory. |
+| **Prefix Sum Array** | An auxiliary array where each index $i$ stores the cumulative sum of elements up to that point. |
+| **Leading Zero Padding** | Initializing a prefix array with `prefix[0] = 0` (length $N + 1$) to eliminate edge-case checks when querying ranges starting at index 0. |
+
+---
+
+## 1. In-Place vs. Out-of-Place: An Engineering Trade-Off
+
+Beginners often ask whether in-place algorithms are "better" than out-of-place algorithms. The answer is that neither is universally superior; they represent an **engineering trade-off**:
+
+| Dimension | In-Place Modification | Out-of-Place Allocation |
+|---|---|---|
+| **Memory Footprint** | Minimal: runs in **$O(1)$ Auxiliary Space**. | Higher: requires **$O(N)$ Auxiliary Space**. |
+| **Data Safety** | Mutates original data; side effects can cause bugs if other parts of the system are using the original array. | Pure: original array remains immutable and unaltered; prevents side effects. |
+| **Concurrency** | Dangerous in multi-threaded systems (race conditions). | Thread-safe: threads read immutable copies. |
+| **Best Used When** | Working in embedded/memory-constrained environments or with massive arrays ($N = 10^7$). | Writing functional pipelines where data immutability and predictability are prioritized. |
+
+---
+
+## 2. Lab Worked Example 1: Array Rotation by $k$ Positions
+
+> **Problem:** Given an array `nums`, rotate the array to the right by $k$ steps. 
+> For example, rotating `[1, 2, 3, 4, 5]` by $k = 2$ yields `[4, 5, 1, 2, 3]`.
+
+### Approach A: Out-of-Place Slicing
+We take the last $k$ elements and concatenate them in front of the remaining elements:
+
+```python
+def rotate_slicing(nums, k):
+    if not nums:
+        return nums
+    k = k % len(nums)
+    # Slices create copies in memory
+    return nums[-k:] + nums[:-k] if k != 0 else nums[:]
+
+assert rotate_slicing([1, 2, 3, 4, 5], 2) == [4, 5, 1, 2, 3]
+```
+* **Time Complexity:** $O(N)$
+* **Auxiliary Space:** $O(N)$ (Allocates new lists for the slices and the concatenated result).
+
+### Approach B: In-Place with Three Reversals
+We can achieve the exact same rotation in **$O(1)$ auxiliary space** using the famous **Three Reversals Algorithm**:
+1. Reverse the entire array.
+2. Reverse the first $k$ elements.
+3. Reverse the remaining $N - k$ elements.
+
+```text
+Original:             [1, 2, 3, 4, 5], k = 2
+1. Reverse All:       [5, 4, 3, 2, 1]
+2. Reverse First k:   [4, 5, 3, 2, 1]   (Reversed indices 0 to 1)
+3. Reverse Remaining: [4, 5, 1, 2, 3]   (Reversed indices 2 to 4) -> DONE!
+```
+
+```python
+def reverse_range(arr, start, end):
+    while start < end:
+        arr[start], arr[end] = arr[end], arr[start]
+        start += 1
+        end -= 1
+
+def rotate_in_place(nums, k):
+    n = len(nums)
+    if n == 0:
+        return nums
+    k = k % n
+    
+    # Step 1: Reverse entire list
+    reverse_range(nums, 0, n - 1)
+    # Step 2: Reverse first k elements
+    reverse_range(nums, 0, k - 1)
+    # Step 3: Reverse the remaining n - k elements
+    reverse_range(nums, k, n - 1)
+    return nums
+
+sample = [1, 2, 3, 4, 5]
+rotate_in_place(sample, 2)
+assert sample == [4, 5, 1, 2, 3]
+print("In-place rotation verified!")
+```
+* **Time Complexity:** $O(N)$
+* **Auxiliary Space:** Strictly **$O(1)$** (Zero new lists allocated).
+
+---
+
+## 3. Lab Worked Example 2: Remove Duplicates from Sorted Array In-Place
+
+> **Problem:** Given an array sorted in non-decreasing order, remove duplicates **in-place** such that each unique element appears only once. Return the number of unique elements.
+
+Because the array is already sorted, all duplicates are grouped adjacently. We use a `write_index` to overwrite duplicates as we scan:
+
+```python
+def remove_duplicates(nums):
+    if not nums:
+        return 0
+        
+    write_index = 1  # Index where the next unique item should be placed
+    
+    for i in range(1, len(nums)):
+        # If current element differs from the last unique element recorded
+        if nums[i] != nums[write_index - 1]:
+            nums[write_index] = nums[i]
+            write_index += 1
+            
+    return write_index
+
+# Test
+nums = [1, 1, 2, 2, 2, 3, 4, 4]
+k = remove_duplicates(nums)
+assert k == 4
+assert nums[:k] == [1, 2, 3, 4]
+print("Deduplication in-place verified!")
+```
+* **Time Complexity:** $O(N)$ (Single linear scan).
+* **Auxiliary Space:** $O(1)$ (Direct in-place array mutation).
+
+---
+
+## 4. Lab Worked Example 3: Merge Two Sorted Arrays
+
+> **Problem:** Given two sorted lists `arr1` and `arr2`, merge them into a single sorted list.
+
+Instead of concatenating and sorting ($O((N + M) \log(N + M))$), we take advantage of the fact that both lists are already sorted. We maintain two index counters and advance the smaller value on each step:
+
+```python
+def merge_sorted_arrays(arr1, arr2):
+    merged = []
+    i = 0
+    j = 0
+    
+    # Compare elements from both lists
+    while i < len(arr1) and j < len(arr2):
+        if arr1[i] <= arr2[j]:
+            merged.append(arr1[i])
+            i += 1
+        else:
+            merged.append(arr2[j])
+            j += 1
+            
+    # Append any remaining elements
+    while i < len(arr1):
+        merged.append(arr1[i])
+        i += 1
+    while j < len(arr2):
+        merged.append(arr2[j])
+        j += 1
+        
+    return merged
+
+# Test
+assert merge_sorted_arrays([1, 3, 5], [2, 4, 6, 7]) == [1, 2, 3, 4, 5, 6, 7]
+print("Sorted merge verified!")
+```
+* **Time Complexity:** $O(N + M)$ (Each element is visited exactly once).
+* **Auxiliary Space:** $O(N + M)$ (Allocating the merged list).
+
+---
+
+## 5. Prefix Sums with a Leading Zero
+
+A common task is computing the sum of elements within an index range `[left, right]` across thousands of repeated queries.
+
+Calculating the sum with a loop takes $O(N)$ per query ($O(Q \times N)$ total). Using a **Prefix Sum Array**, we pre-calculate cumulative totals in $O(N)$ time once, allowing every subsequent range query to finish in **$O(1)$ instant time**.
+
+### The Pitfall Without a Leading Zero
+If your prefix array does not include a leading zero, querying a range where `left = 0` requires a special condition because accessing `prefix[left - 1]` tries to access `prefix[-1]` (the last element in Python!), yielding a completely incorrect result!
+
+### The Robust Solution: Prefix Array of Length $N + 1$ with Leading 0
+We define `prefix` such that `prefix[0] = 0` and `prefix[i + 1] = prefix[i] + nums[i]`:
+
+```text
+Original nums:         [ 2,   4,   1,   5,   3 ]
+Prefix Array (P):   [0,  2,   6,   7,  12,  15 ]
+Index:               0   1    2    3    4    5
+```
+
+With this padding, the sum of any inclusive range `[left, right]` is uniformly:
+$$\text{Sum}(left, right) = \text{prefix}[right + 1] - \text{prefix}[left]$$
+
+```python
+class PrefixSumArray:
+    def __init__(self, nums):
+        # Create array of size N + 1 with leading 0
+        self.prefix = [0] * (len(nums) + 1)
+        for i in range(len(nums)):
+            self.prefix[i + 1] = self.prefix[i] + nums[i]
+            
+    def range_sum(self, left: int, right: int) -> int:
+        """Returns the sum of nums[left ... right] inclusive in O(1) time."""
+        return self.prefix[right + 1] - self.prefix[left]
+
+# Test
+data = [2, 4, 1, 5, 3]
+psa = PrefixSumArray(data)
+
+# Query range [0, 2] -> 2 + 4 + 1 = 7 (Notice left = 0 works cleanly!)
+assert psa.range_sum(0, 2) == 7
+
+# Query range [1, 3] -> 4 + 1 + 5 = 10
+assert psa.range_sum(1, 3) == 10
+
+# Query range [0, 4] -> 2 + 4 + 1 + 5 + 3 = 15
+assert psa.range_sum(0, 4) == 15
+
+print("Prefix sum with leading zero verified!")
+```
+```text
+Prefix sum with leading zero verified!
+```
+
+---
+
+## Try it Yourself
+
+**Scenario:** You are given the array `scores = [10, 20, 30, 40, 50]`.
+1. Construct the zero-padded prefix sum array manually.
+2. Use the range sum formula to calculate the sum from index $0$ to index $3$ inclusive.
+
+*Answer:*
+1. Leading zero prefix array of length 6:
+   $$\text{prefix} = [0, 10, 30, 60, 100, 150]$$
+2. For range $[0, 3]$:
+   $$\text{range\_sum}(0, 3) = \text{prefix}[3 + 1] - \text{prefix}[0] = \text{prefix}[4] - \text{prefix}[0] = 100 - 0 = \mathbf{100}$$
+   Verification: $10 + 20 + 30 + 40 = 100$.
+
+---
+
+## Common Mistakes
+
+- **Forgetting the Modulo in Array Rotation:** If $k > N$ (e.g. rotating 5 elements by $k = 12$), failing to compute `k = k % len(nums)` will cause index errors or wasted cycles.
+- **Forgetting the Leading Zero in Prefix Sums:** Building a prefix array without `prefix[0] = 0` creates index out-of-range errors or requires messy `if left == 0:` branch checks.
+- **Calling `.sort()` on Already-Sorted Lists:** Merging two sorted arrays by doing `arr1 + arr2` and calling `.sort()` takes $O((N+M) \log(N+M))$. Using linear merge takes $O(N + M)$.
+
+---
+
+## Key Takeaway
+
+Core array manipulations emphasize algorithmic control over built-in convenience. Choosing between in-place and out-of-place execution is a deliberate trade-off between memory footprint ($O(1)$ vs $O(N)$) and data mutability. Techniques like the three-reversal rotation and write-index deduplication illustrate the power of in-place pointer manipulation. For query-heavy workloads, pre-computing a prefix sum array with a leading zero transforms repetitive range sums into instantaneous $O(1)$ operations.
 
 ---
 
 ## References
-- [GeeksforGeeks: Prefix Sum Array](https://www.geeksforgeeks.org/prefix-sum-array-implementation-applications-competitive-programming/)
+
+- [LeetCode 189: Rotate Array](https://leetcode.com/problems/rotate-array/)
+- [LeetCode 26: Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/)
+- [LeetCode 303: Range Sum Query - Immutable](https://leetcode.com/problems/range-sum-query-immutable/)

@@ -1,102 +1,26 @@
-# Recursion and Amortized Cost
-
-We have analyzed simple loops to find our Big-O time and space complexity. But what happens when an algorithm doesn't use a loop, and instead a function calls itself? What happens when a piece of code is incredibly fast 99% of the time, but incredibly slow 1% of the time? 
-
-To complete your foundational understanding of complexity analysis, we need to introduce two new concepts: analyzing Recursion, and understanding Amortized Cost.
+# Recursion Complexity: Call Stack, Limits, and Branching
 
 ---
 
-## 1. The Complexity of Recursion
+## Learning Objectives
 
-**Recursion** is when a function calls itself to solve a smaller piece of the same problem. We will dedicate an entire week to this later, but for now, you must understand how it affects complexity.
+By the end of this topic, you will be able to:
 
-### Time Complexity
-To find the time complexity of a recursive algorithm, you generally ask: **How many times will this function call itself?**
-
-```python
-def count_down(n):
-    if n == 0:
-        return
-    print(n)
-    count_down(n - 1)
-```
-If we call `count_down(5)`, the function will call itself for 4, 3, 2, 1, and 0. It makes $N$ function calls. Therefore, the time complexity is **$O(N)$**.
-
-### Space Complexity (The Call Stack)
-This is a classic interview trap. Look at the `count_down` code above. Notice that we didn't create any new lists or dictionaries. So the Auxiliary Space must be $O(1)$, right? **Wrong.**
-
-When a function calls itself, Python has to pause the current function and remember exactly where it was before jumping into the new function call. It stores this "memory" in a hidden data structure called the **Call Stack**.
-
-If a function recurses $N$ times, there will be $N$ paused functions stacked on top of each other in memory. Therefore, the auxiliary space complexity of our simple recursion is **$O(N)$**.
+- Analyze the **Time Complexity** of recursive algorithms by counting total recursive function calls.
+- Analyze the **Auxiliary Space Complexity** of recursion by measuring the depth of the **Call Stack**.
+- Explain Python's default **recursion limit of approximately 1,000 calls** and interpret `RecursionError`.
+- Diagram a recursive call tree for **branching recursion** (e.g. naive Fibonacci) to demonstrate why it exhibits exponential **$O(2^N)$** time complexity.
+- Differentiate between the exponential time ($O(2^N)$) and linear space ($O(N)$) of a binary recursion tree.
 
 ---
 
-## 2. Amortized Cost
+## Overview
 
-Sometimes, a specific operation isn't perfectly $O(1)$ or perfectly $O(N)$. What if an operation is instantaneous 99% of the time, but massive and slow 1% of the time?
+Up to this point, our complexity analysis has examined iterative loops (`for` and `while`). But what happens when an algorithm uses **recursion**—when a function solves a problem by calling copies of itself with smaller inputs?
 
-We use the concept of **Amortized Cost** to average out that rare penalty over time. 
+Recursion introduces unique complexity dynamics. In particular, recursive functions consume memory silently through the computer's **Call Stack**, even when no explicit lists or data structures are created in code. Furthermore, when a recursive function makes more than one self-call per invocation (**branching recursion**), the execution time can explode exponentially.
 
-### The Dynamic Array Example
-The perfect example of amortized cost is Python's built-in list (`.append()`).
-
-Under the hood, when you create a list, Python reserves a fixed block of memory (e.g., 4 slots).
-1. `append(A)` -> Fast! $O(1)$.
-2. `append(B)` -> Fast! $O(1)$.
-3. `append(C)` -> Fast! $O(1)$.
-4. `append(D)` -> Fast! $O(1)$. The list is now full.
-5. `append(E)` -> Uh oh. 
-
-To add 'E', Python has to pause, go find a brand new, larger block of memory (e.g., 8 slots), copy A, B, C, and D over to the new block, and *then* append E. That copying process took $O(N)$ time.
-
-However, because Python doubled the size of the array, you now have 3 free slots. Your next three appends will be guaranteed $O(1)$. Because the $O(N)$ penalty happens so rarely, and it "pays" for many future $O(1)$ operations, we average the cost out. 
-
-We confidently say that the **Amortized Time Complexity of `.append()` is $O(1)$**.
-
----
-
-## Try it Yourself
-
-**Scenario:** Look at the two functions below. They both calculate the sum of numbers from 1 to $N$.
-
-**Algorithm A (Iterative):**
-```python
-def sum_iterative(n):
-    total = 0
-    for i in range(1, n + 1):
-        total += i
-    return total
-```
-
-**Algorithm B (Recursive):**
-```python
-def sum_recursive(n):
-    if n == 1:
-        return 1
-    return n + sum_recursive(n - 1)
-```
-
-**(a) What is the Time Complexity for both?**
-*Answer:* Both algorithms require $N$ steps to reach the answer. Both have a Time Complexity of **$O(N)$**.
-
-**(b) What is the Auxiliary Space Complexity for both?**
-*Answer:* 
-- Algorithm A only creates a single `total` variable. Its space complexity is **$O(1)$**. 
-- Algorithm B calls itself $N$ times, forcing Python to remember $N$ suspended functions on the Call Stack. Its space complexity is **$O(N)$**. 
-- This proves why iterative loops are generally more memory-efficient than recursion!
-
----
-
-## Common Mistakes
-
-- **Forgetting the Call Stack:** The most common mistake juniors make is claiming a recursive algorithm has $O(1)$ space complexity because they didn't manually create a list. Always account for the memory the computer uses to manage the recursion.
-- **Assuming `.append()` is purely $O(1)$:** While we treat it as $O(1)$ for general analysis, you should know for advanced system design that it occasionally spikes to $O(N)$. This is why high-performance, real-time systems (like self-driving cars or trading algorithms) sometimes avoid dynamic arrays to prevent unpredictable delays.
-
----
-
-## Key Takeaway
-
-Time and space complexity analysis extends beyond simple loops. Recursive algorithms hide memory usage in the computer's **Call Stack**, often resulting in $O(N)$ auxiliary space. Furthermore, some operations like `.append()` have a heavy $O(N)$ penalty that happens so rarely we can average it out, resulting in an **Amortized** $O(1)$ complexity. 
+In this lesson, we demystify the time and space complexity of recursive functions and examine Python's built-in recursion safety boundaries.
 
 ---
 
@@ -104,12 +28,163 @@ Time and space complexity analysis extends beyond simple loops. Recursive algori
 
 | Term | Meaning |
 |---|---|
-| **Recursion** | A technique where a function calls itself to solve a smaller instance of the same problem. |
-| **Call Stack** | A hidden memory structure the computer uses to keep track of active, paused functions (crucial for recursion). |
-| **Amortized Cost** | The average time taken per operation, used when an operation is mostly fast but occasionally triggers a slow resize/rebuild process. |
+| **Recursion** | A problem-solving method where a function calls itself to solve smaller subproblems until reaching a base case. |
+| **Call Stack** | An internal memory structure managed by the operating system/interpreter that stores the execution state (variables, return address) of active, paused functions. |
+| **Stack Frame** | A block of memory pushed onto the call stack for each individual function invocation. |
+| **Recursion Limit** | A safety threshold in Python (default $\approx 1,000$) preventing infinite recursion from crashing system memory. |
+| **Branching Recursion** | A recursive structure where a single function call spawns two or more subsequent recursive calls, forming a recursion tree. |
+
+---
+
+## 1. Linear Recursion and the Call Stack
+
+Consider a recursive function that calculates the sum of numbers from $N$ down to 1:
+
+```python
+def sum_recursive(n):
+    if n <= 1:
+        return 1
+    return n + sum_recursive(n - 1)
+```
+
+### Time Complexity: $O(N)$
+To find the time complexity, count the total number of function invocations:
+- `sum_recursive(5)` calls `sum_recursive(4)` $\dots$ down to `sum_recursive(1)`.
+- For input $N$, exactly $N$ function calls occur. Each call performs $O(1)$ arithmetic.
+- Total Time Complexity: **$O(N)$**.
+
+### Space Complexity: The Hidden Call Stack — $O(N)$
+Notice that `sum_recursive` does not create any lists, sets, or dictionaries. Does it have $O(1)$ auxiliary space? **No.**
+
+When `sum_recursive(5)` calls `sum_recursive(4)`, Python cannot discard `sum_recursive(5)`. It must pause `sum_recursive(5)` and remember that it still needs to add `5` to the eventual return value. 
+
+To remember this, Python pushes a **stack frame** onto the internal **Call Stack**:
+
+```text
+┌───────────────────────────────────────┐  ▲
+│  sum_recursive(1) -> returns 1        │  │ Call Stack Depth = 5
+├───────────────────────────────────────┤  │
+│  sum_recursive(2) -> waiting for 1    │  │ Memory consumed scales
+├───────────────────────────────────────┤  │ directly with N:
+│  sum_recursive(3) -> waiting for 2    │  │ O(N) Auxiliary Space!
+├───────────────────────────────────────┤  │
+│  sum_recursive(4) -> waiting for 3    │  │
+├───────────────────────────────────────┤  │
+│  sum_recursive(5) -> waiting for 4    │  │
+└───────────────────────────────────────┘  ▼
+```
+
+Because there are $N$ paused stack frames simultaneously resident in RAM at the deepest point of recursion, the **Auxiliary Space Complexity is $O(N)$**.
+
+---
+
+## 2. Python's Recursion Limit: About 1,000 Calls
+
+Because each stack frame consumes physical memory, unbounded recursion would eventually exhaust RAM and crash the Python interpreter with a fatal operating system segmentation fault.
+
+To protect against this, Python enforces a strict **recursion limit of approximately 1,000 calls** (accessible via `sys.getrecursionlimit()`):
+
+```python
+import sys
+
+print("Python recursion limit:", sys.getrecursionlimit())  # Typically 1000
+
+def infinite_recurse(step):
+    return infinite_recurse(step + 1)
+
+# infinite_recurse(1)
+# Raises: RecursionError: maximum recursion depth exceeded while calling a Python object
+```
+
+If your problem constraint specifies $N = 10^5$, a simple recursive algorithm will crash with a **Runtime Error (`RecursionError`)** on any online grading platform. You must rewrite the solution iteratively using a loop or use an explicit data structure.
+
+---
+
+## 3. Branching Recursion: The Exponential $O(2^N)$ Explosion
+
+In linear recursion, each function call makes at most **one** recursive call. But what happens when a function calls itself **twice**?
+
+The classic example is naive calculation of Fibonacci numbers ($F_n = F_{n-1} + F_{n-2}$):
+
+```python
+def fibonacci(n):
+    if n <= 1:
+        return n
+    return fibonacci(n - 1) + fibonacci(n - 2)
+```
+
+### The Recursion Tree
+When we call `fibonacci(4)`, it spawns two sub-calls, each of which spawns two more, forming a binary tree:
+
+```text
+                         fib(4)
+                    /              \
+               fib(3)              fib(2)
+              /      \            /      \
+          fib(2)    fib(1)     fib(1)    fib(0)
+         /      \
+      fib(1)   fib(0)
+```
+
+Let's count the number of function calls at each level of the tree:
+* Level 0: $2^0 = 1$ call
+* Level 1: $2^1 = 2$ calls
+* Level 2: $2^2 = 4$ calls
+* Level $k$: $2^k$ calls
+
+For an input of size $N$, the maximum depth of the tree is $N$. The total number of nodes (function calls) across all levels is approximately:
+$$1 + 2 + 4 + 8 + \dots + 2^N = 2^{N+1} - 1 \approx 2^N$$
+
+Because the number of operations doubles with every single increment of $N$, the Time Complexity is **Exponential: $O(2^N)$**.
+* At $N = 10 \rightarrow \approx 1,000$ operations.
+* At $N = 30 \rightarrow \approx 1,000,000,000$ operations.
+* At $N = 50 \rightarrow \approx 10^{15}$ operations (takes weeks to compute!).
+
+### Space Complexity of Branching Recursion: $O(N)$
+Does `fibonacci(N)` use $O(2^N)$ memory? **No.**
+
+The computer executes recursive trees using depth-first traversal: it dives down one path to the bottom, pops completed frames off the call stack, and only then dives down the next branch. 
+
+The maximum number of stack frames stored in memory at any single moment is equal to the **maximum height of the tree**, which is $N$. Therefore, the Auxiliary Space Complexity is **$O(N)$**.
+
+---
+
+## Try it Yourself
+
+**Scenario:** Analyze the recursive function below.
+
+```python
+def print_binary_paths(n, path=""):
+    if n == 0:
+        print(path)
+        return
+    print_binary_paths(n - 1, path + "0")
+    print_binary_paths(n - 1, path + "1")
+```
+
+**(a) What is the Time Complexity of this function?**
+*Answer:* **$O(2^N)$**. At each step, the function branches into two recursive calls, creating a binary recursion tree of depth $N$ with $2^N$ total leaves.
+
+**(b) What is the Auxiliary Space Complexity?**
+*Answer:* **$O(N)$**. The call stack grows only to the maximum depth of the tree ($N$ frames). (Note: String slicing/concatenation of length up to $N$ also uses at most $O(N)$ space per branch).
+
+---
+
+## Common Mistakes
+
+- **Ignoring the Call Stack in Space Complexity:** Assuming that avoiding lists means an algorithm has $O(1)$ space. Every recursive call level consumes memory on the Call Stack.
+- **Forgetting Python's Recursion Limit:** Attempting to recurse $10^5$ times in Python. The interpreter will halt with `RecursionError` around call 1,000.
+- **Confusing Time and Space in Branching Recursion:** Assuming $O(2^N)$ time requires $O(2^N)$ space. Because stack frames are reclaimed as branches finish, the space is only proportional to the tree depth ($O(N)$).
+
+---
+
+## Key Takeaway
+
+Recursive complexity is governed by two pillars: the total number of calls determines **Time Complexity**, and the maximum depth of the active **Call Stack** determines **Auxiliary Space Complexity**. Linear recursion executes $N$ calls with $O(N)$ stack space, bounded by Python's built-in limit of approximately 1,000 frames. Branching recursion (like naive Fibonacci) doubles operations at each depth level, resulting in an exponential $O(2^N)$ time complexity while maintaining $O(N)$ maximum stack depth.
 
 ---
 
 ## References
-- [FreeCodeCamp: Recursion in Python](https://www.freecodecamp.org/news/how-recursion-works-explained-with-flowcharts-and-a-video-de61f40cb7f9/)
-- [StackOverflow: What is Amortized Analysis?](https://stackoverflow.com/questions/200384/constant-amortized-time)
+
+- [Python Documentation: sys.getrecursionlimit](https://docs.python.org/3/library/sys.html#sys.getrecursionlimit)
+- [MIT OpenCourseWare: Recursion and Tree Traversal Complexity](https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/)

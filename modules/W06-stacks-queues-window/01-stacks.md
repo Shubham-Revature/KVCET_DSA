@@ -1,6 +1,38 @@
 # Stacks
 
-In previous weeks, we learned how data is physically stored in memory (Arrays vs. Linked Lists). A **Stack** is slightly different; it is an *Abstract Data Type*. This means it isn't a new way of organizing physical memory, but rather a strict set of rules about how you are allowed to add and remove data. 
+---
+
+## Learning Objectives
+
+By the end of this topic, you will be able to:
+
+- Define the **LIFO (Last-In, First-Out)** principle and explain why a Stack is an Abstract Data Type (ADT).
+- Identify and analyze the four core Stack operations: **Push**, **Pop**, **Peek (Top)**, and **IsEmpty**, all running in $O(1)$ constant time.
+- Implement a Stack using Python's built-in dynamic array (`list`) with `.append()` and `.pop()`.
+- Construct a dedicated object-oriented `Stack` class encapsulating core operations and guarding against underflow errors.
+- Evaluate real-world software applications of stacks (undo buffers, browser navigation history, function call stacks).
+
+---
+
+## Overview
+
+In previous weeks, we learned how data is physically arranged in memory (contiguous Arrays versus pointer-based Linked Lists). A **Stack** is an **Abstract Data Type (ADT)**. Rather than prescribing a new way to lay out memory cells, an ADT defines a strict operational interface: a collection governed by rules specifying how elements can be added, inspected, and removed.
+
+The defining characteristic of a Stack is **LIFO (Last-In, First-Out)**. All interactions are restricted exclusively to a single end called the **Top**. This intentional constraint makes Stacks both conceptually simple and computationally optimal: every core operation runs in guaranteed $O(1)$ constant time.
+
+---
+
+## Quick Glossary
+
+| Term | Meaning |
+|---|---|
+| **Stack** | An abstract data type (ADT) serving as a linear collection where elements are added and removed only from the top. |
+| **LIFO** | Last-In, First-Out. The operational rule where the most recently added item is the first one removed. |
+| **Push** | Adding an element to the top of a Stack ($O(1)$ time). |
+| **Pop** | Removing and returning the element currently at the top of a Stack ($O(1)$ time). |
+| **Peek (Top)** | Inspecting the value of the top element without removing it ($O(1)$ time). |
+| **IsEmpty** | Checking whether the stack contains zero elements ($O(1)$ time). |
+| **Stack Underflow** | The error condition that occurs when attempting to pop or peek from an empty stack. |
 
 ---
 
@@ -8,83 +40,163 @@ In previous weeks, we learned how data is physically stored in memory (Arrays vs
 
 The defining rule of a Stack is **LIFO: Last-In, First-Out**. 
 
-Imagine a physical stack of plates at a buffet. When a waiter brings a clean plate, they put it on the very top of the stack. When you go to grab a plate, you take one off the very top. The *last* plate the waiter put down is the *first* plate you pick up. 
+Imagine a physical stack of plates in a cafeteria dispenser. When the kitchen staff washes a plate, they place it onto the very top of the stack. When you arrive to serve food, you lift the plate off the very top. The *last* plate added to the dispenser is the *first* plate retrieved. 
 
-In a Stack, you are completely forbidden from pulling data out of the middle or the bottom. You can only interact with the "Top".
+In a Stack, you cannot access or remove elements from the middle or the bottom. You can only interact with the **Top**.
 
-**Real-World Software Examples:**
-- **The "Undo" Button (Ctrl+Z):** Every time you type a word, the computer puts that action on top of a Stack. When you press Undo, it pulls the most recent action off the top and reverses it.
-- **Browser History:** When you click a link, your current page goes onto a Stack. When you click the "Back" arrow, the browser pulls the last page off the top of the Stack.
-- **The Call Stack:** As we learned in Week 2, Python uses a Stack to keep track of recursive function calls!
+```text
+               Push("C")          Pop() -> returns "C"
+                  │                      ▲
+                  ▼                      │
+             ┌─────────┐            ┌─────────┐
+    Top ---> │   "C"   │            │   "B"   │ <--- Top
+             ├─────────┤            ├─────────┤
+             │   "B"   │            │   "B"   │
+             ├─────────┤            ├─────────┤
+             │   "A"   │            │   "A"   │
+             └─────────┘            └─────────┘
+```
+
+### Real-World Software Examples
+- **The "Undo" Button (Ctrl+Z / Cmd+Z):** Every text edit or brush stroke is pushed onto an undo stack. Pressing Undo pops the most recent action and reverses it.
+- **Browser Navigation History:** Clicking a hyperlink pushes the current URL onto a history stack. Clicking the "Back" arrow pops the latest URL to return to the previous page.
+- **The Call Stack:** As seen in Week 2, runtime engines (including CPython) track active function frames, local variables, and return addresses on an internal execution Call Stack.
 
 ---
 
 ## 2. Core Operations
 
-A formal Stack only has three allowed operations. Because we only interact with the top, all three operations run in blazing fast **$O(1)$ Constant Time**.
+A standard Stack interface supports four primary operations, each running in **$O(1)$ Constant Time**:
 
-1. **Push:** Add a new item to the top of the Stack.
-2. **Pop:** Remove and return the item currently at the top of the Stack.
-3. **Peek (or Top):** Look at the item currently at the top without removing it.
+1. **`push(item)`:** Adds a new item to the top of the stack ($O(1)$ amortized).
+2. **`pop()`:** Removes and returns the top item. Raises an error if the stack is empty ($O(1)$).
+3. **`peek()` (or `top()`):** Returns the top item without removing it. Raises an error if the stack is empty ($O(1)$).
+4. **`is_empty()`:** Returns `True` if the stack contains no elements, otherwise `False` ($O(1)$).
+
+Checking `is_empty()` before calling `pop()` or `peek()` prevents crashes known as **Stack Underflow**.
 
 ---
 
 ## 3. Implementing a Stack in Python
 
-In some languages (like Java), there is a dedicated `Stack` object you must import. In Python, we do not need to import anything. We use a standard Python `list` to act as our Stack.
+In Python, we do not need to import a specialized third-party module to use a stack. We can implement a stack in two ways:
+1. **Directly using a standard Python `list`** (idiomatic for quick scripts and competitive programming).
+2. **Encapsulating a `list` inside an object-oriented `Stack` class** (required for Assessment A2 and production code).
 
-Why? Because the right-side of a Python list acts exactly like the top of a Stack!
-
-- `list.append(x)` adds an item to the end of the array in $O(1)$ time. This is our **Push**.
-- `list.pop()` removes an item from the end of the array in $O(1)$ time. This is our **Pop**.
-- `list[-1]` looks at the last item without removing it. This is our **Peek**.
+### Method A: Idiomatic Python `list`
+A Python `list` is a dynamic array whose end functions naturally as the top of a stack:
+- `list.append(x)` pushes an element onto the top in $O(1)$ amortized time.
+- `list.pop()` removes and returns the top element in $O(1)$ time.
+- `list[-1]` peeks at the top element in $O(1)$ time.
+- `len(list) == 0` or `not list` checks if the stack is empty in $O(1)$ time.
 
 ```python
 stack = []
 
-# Push items onto the stack
+# Push items
 stack.append("A")
 stack.append("B")
 stack.append("C")
-# Stack is now: ["A", "B", "C"] (Top is "C")
 
-# Peek at the top item
-print("Top item is:", stack[-1])  # Prints "C"
+# Check empty
+assert not (len(stack) == 0)
 
-# Pop the top item
-removed_item = stack.pop()
-print("Removed:", removed_item)   # Prints "C"
-# Stack is now: ["A", "B"]
+# Peek
+print("Top item:", stack[-1])  # "C"
+
+# Pop
+removed = stack.pop()
+print("Removed:", removed)     # "C"
+print("Current top:", stack[-1])  # "B"
+```
+
+### Method B: Object-Oriented `Stack` Class (Assessment A2)
+For formal software design and assessment requirements, we encapsulate list operations inside a dedicated class with explicit method names and error guarding:
+
+```python
+class Stack:
+    """A LIFO Stack implementation built on a Python dynamic array."""
+    
+    def __init__(self):
+        self._data = []
+        
+    def push(self, item):
+        """Add an item to the top of the stack. O(1) amortized."""
+        self._data.append(item)
+        
+    def pop(self):
+        """Remove and return the top item. O(1). Raises IndexError if empty."""
+        if self.is_empty():
+            raise IndexError("pop from empty stack")
+        return self._data.pop()
+        
+    def peek(self):
+        """Return the top item without removing it. O(1). Raises IndexError if empty."""
+        if self.is_empty():
+            raise IndexError("peek from empty stack")
+        return self._data[-1]
+        
+    def is_empty(self):
+        """Return True if the stack has no items, False otherwise. O(1)."""
+        return len(self._data) == 0
+        
+    def size(self):
+        """Return the number of items in the stack. O(1)."""
+        return len(self._data)
+        
+    def __len__(self):
+        return self.size()
+        
+    def __repr__(self):
+        return f"Stack({self._data})"
+
+
+# Demonstration of Stack class
+s = Stack()
+assert s.is_empty() is True
+
+s.push(10)
+s.push(20)
+s.push(30)
+assert s.size() == 3
+assert s.peek() == 30
+
+popped_val = s.pop()
+assert popped_val == 30
+assert s.peek() == 20
+assert s.is_empty() is False
+print("Stack class operates correctly!")
 ```
 
 ---
 
 ## Try it Yourself
 
-**Scenario:** Let's build a mini-simulator for a Web Browser's "Back" button using a Stack.
+**Scenario:** Build a browser history simulator tracking visits and the "Back" button using a Stack.
 
 *Your Spec:*
-1. Create an empty list called `history`.
-2. A user visits "google.com", then "youtube.com", then "github.com". Push these strings onto the stack.
-3. The user clicks the "Back" button once. Pop the current page off the stack and store it in a variable.
-4. Peek at the stack to see what page the user is currently looking at now.
+1. Create a `history = Stack()`.
+2. A user visits `"google.com"`, then `"youtube.com"`, then `"github.com"`. Push these onto the stack.
+3. The user clicks "Back". Pop the current page off and save it.
+4. Peek to see the page currently on screen.
 
 ```python
-history = []
+history = Stack()
 
 # 2. User navigates
-history.append("google.com")
-history.append("youtube.com")
-history.append("github.com")
+history.push("google.com")
+history.push("youtube.com")
+history.push("github.com")
 
 # 3. User clicks Back
 closed_page = history.pop()
 
-# 4. Where are we now?
-current_page = history[-1]
+# 4. Current page on screen
+current_page = history.peek()
 
 assert closed_page == "github.com"
 assert current_page == "youtube.com"
+assert history.size() == 2
 print("Browser history successfully navigated!")
 ```
 ```text
@@ -95,29 +207,18 @@ Browser history successfully navigated!
 
 ## Common Mistakes
 
-- **Popping from an empty Stack:** If your Stack has 0 items in it, and you run `stack.pop()` or `stack[-1]`, Python will crash with an `IndexError`. In interviews, you must always verify the stack isn't empty first by writing `if len(stack) > 0:` or simply `if stack:`.
-- **Using `.pop(0)`:** Beginners sometimes get confused and think index 0 is the "top" of the Stack. If you use `.pop(0)`, it takes $O(N)$ time because the entire array has to shift left. Always use `.append()` and `.pop()` without arguments to ensure $O(1)$ performance.
+- **Popping from an empty Stack (Underflow):** If your stack has 0 elements and you call `.pop()` or access `[-1]`, Python raises an `IndexError`. Always guard operations with `if not stack.is_empty():` or `if stack:`.
+- **Using `.pop(0)` or `.insert(0, val)`:** Some learners mistakenly treat index 0 as the top of the stack. Because lists are contiguous arrays, mutating index 0 forces all remaining items to shift right or left, degrading performance from $O(1)$ to slow $O(N)$ linear time. Always push and pop at the end of the list.
 
 ---
 
 ## Key Takeaway
 
-A **Stack** is an abstract data type governed by the **LIFO (Last-In, First-Out)** principle. You can only interact with the "Top" of the stack. Because all actions happen at one end, the core operations (**Push**, **Pop**, and **Peek**) all execute in $O(1)$ time. In Python, we implement Stacks simply by using a standard list and limiting ourselves to the `.append()` and `.pop()` methods.
-
----
-
-## Quick Glossary
-
-| Term | Meaning |
-|---|---|
-| **Stack** | An abstract data type that serves as a collection of elements, with two principal operations: Push and Pop. |
-| **LIFO** | Last-In, First-Out. The operational rule of a Stack. |
-| **Push** | Adding an element to the top of a Stack. |
-| **Pop** | Removing the top element from a Stack. |
-| **Peek / Top** | Reading the value of the top element without removing it. |
+A **Stack** is an abstract data type governed strictly by **LIFO (Last-In, First-Out)** order. You can only interact with the top element. Because additions and removals occur at one end, all four core operations (**Push**, **Pop**, **Peek**, and **IsEmpty**) execute in $O(1)$ time. In Python, stacks can be used directly via `list.append()` and `list.pop()`, or wrapped in a dedicated `Stack` class for clean encapsulation.
 
 ---
 
 ## References
-- [GeeksforGeeks: Stack Data Structure](https://www.geeksforgeeks.org/stack-data-structure/)
 
+- [GeeksforGeeks: Stack Data Structure](https://www.geeksforgeeks.org/stack-data-structure/)
+- [Python Documentation: Using Lists as Stacks](https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks)

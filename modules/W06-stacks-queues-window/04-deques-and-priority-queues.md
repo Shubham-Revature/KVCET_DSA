@@ -1,8 +1,41 @@
-# Deques and Priority Queues
+# Deques and Double-Ended Operations
 
-A standard Queue enforces strict FIFO (First-In, First-Out) fairness. However, real-world systems rarely operate under a single rigid rule. Some workloads require bidirectional access where elements can enter or exit from either side, while other systems must abandon arrival order entirely to handle urgent, high-priority tasks first.
+---
 
-To solve these challenges, we rely on two specialized data structures: the **Double-Ended Queue (Deque)** and the **Priority Queue**.
+## Learning Objectives
+
+By the end of this topic, you will be able to:
+
+- Define a **Double-Ended Queue (Deque)** and explain how it differs from standard stacks and FIFO queues.
+- Analyze the internal CPython architecture of `collections.deque` (doubly linked blocks) versus contiguous dynamic arrays (`list`).
+- Evaluate the computational trade-offs between dynamic arrays and deques across index lookups and boundary mutations.
+- Configure bounded circular buffers using the `maxlen` parameter of a deque.
+- Implement bidirectional algorithms including palindrome verification and the advanced **Sliding Window Maximum** using monotonic candidate indices.
+- Distinguish between FIFO queues, double-ended queues, and priority queues (with a forward look to Week 12).
+
+---
+
+## Overview
+
+A standard Queue enforces strict FIFO (First-In, First-Out) fairness: items enter at the rear and exit from the front. A standard Stack enforces strict LIFO order at the top. 
+
+However, many computational tasks require bidirectional flexibility—allowing elements to enter or leave from *either* side with equal efficiency. To address this need, computer science provides the **Double-Ended Queue (Deque)**. 
+
+In this topic, we examine Python's high-performance `collections.deque`, contrast its internal pointer-based block architecture with contiguous dynamic arrays, and demonstrate how deques power both simple bidirectional tasks (such as palindrome checking) and sophisticated algorithms (such as finding the sliding window maximum in $O(N)$ linear time).
+
+---
+
+## Quick Glossary
+
+| Term | Meaning |
+|---|---|
+| **Deque** | Double-Ended Queue; an abstract data type allowing $O(1)$ insertions and removals at both ends. |
+| **`appendleft()` / `popleft()`** | Deque methods that insert or remove items at the front (left end) in $O(1)$ constant time. |
+| **`append()` / `pop()`** | Deque methods that insert or remove items at the rear (right end) in $O(1)$ constant time. |
+| **Doubly Linked Blocks** | The internal CPython implementation of `deque`, storing chunks of items linked via bidirectional pointers. |
+| **Bounded Buffer (`maxlen`)** | A fixed-capacity deque that automatically discards items from the opposite end when new data arrives. |
+| **Monotonic Deque** | A deque that stores indices such that the corresponding array values remain in strictly decreasing or increasing order. |
+| **Priority Queue** | A queue where elements are retrieved based on urgency/priority score rather than arrival order (covered in detail in Week 12). |
 
 ---
 
@@ -10,7 +43,7 @@ To solve these challenges, we rely on two specialized data structures: the **Dou
 
 **Deque** (pronounced *"deck"*) stands for **Double-Ended Queue**. 
 
-Unlike a standard Queue (which restricts insertion to the back and removal to the front), a Deque allows you to **enqueue and dequeue from BOTH ends in instant $O(1)$ constant time**.
+Unlike a standard Queue (which restricts insertion to the back and removal to the front), a Deque allows you to **insert and remove from BOTH ends in instant $O(1)$ constant time**.
 
 ```text
                +-----------------------------------+
@@ -20,17 +53,17 @@ Unlike a standard Queue (which restricts insertion to the back and removal to th
    popleft()   +-----------------------------------+   pop()
 ```
 
-### Under the Hood: Doubly Linked List Architecture
+### Under the Hood: Doubly Linked Block Architecture
 
 In Python, `collections.deque` is implemented in CPython as an optimized doubly linked list composed of fixed-size memory blocks (typically 64 elements per block node). 
 
 This design choice creates a crucial contrast with standard Python dynamic arrays:
-- **Python `list` (Dynamic Array):** Stored in contiguous memory. Appending to or popping from the right end is $O(1)$ amortized. However, inserting or removing at index 0 (`list.insert(0, val)` or `list.pop(0)`) forces Python to physically shift every remaining element over by one slot in memory—a slow **$O(N)$ linear time** operation.
-- **`collections.deque` (Doubly Linked Blocks):** Because data is linked via forward and backward pointers, adding or removing items from either extreme never shifts elements. Python simply updates pointer references or links a new block in instant **$O(1)$ time**.
+- **Python `list` (Dynamic Array):** Stored in contiguous memory cells. Appending to or popping from the right end is $O(1)$ amortized. However, inserting or removing at index 0 (`list.insert(0, val)` or `list.pop(0)`) forces Python to physically shift every remaining element over by one slot in RAM—a slow **$O(N)$ linear time** operation.
+- **`collections.deque` (Doubly Linked Blocks):** Because memory blocks are linked via forward and backward pointers, adding or removing items from either end never shifts existing elements. Python simply updates pointer references in guaranteed **$O(1)$ time**.
 
 ### Core Methods and Capabilities
 
-To use a `deque`, you import it from the built-in `collections` module:
+To use a `deque`, import it from Python's standard library `collections` module:
 
 ```python
 from collections import deque
@@ -46,12 +79,26 @@ d.appendleft(0)       # deque([0, 10, 20, 30])
 head = d.popleft()    # head = 0, deque([10, 20, 30])
 ```
 
-> [!TIP]
-> **Bounded Buffers with `maxlen`:** You can initialize a deque with a fixed maximum size: `d = deque(maxlen=3)`. When the deque reaches capacity and a new item is appended, Python automatically evicts the item from the opposite end in $O(1)$ time. This is ideal for sliding windows and circular activity logs.
+### Bounded Buffers with `maxlen`
 
-### The Trade-Off: Lookups vs. End Mutations
+You can initialize a deque with a fixed maximum capacity using the `maxlen` parameter:
 
-Because a `deque` is a doubly linked structure rather than a single contiguous block of memory, it introduces a classic computer science trade-off:
+```python
+recent_logs = deque(maxlen=3)
+recent_logs.append("Login")
+recent_logs.append("Click")
+recent_logs.append("Search")
+# deque is now full: ["Login", "Click", "Search"]
+
+recent_logs.append("Purchase")
+# Automatically evicts "Login" from the left: ["Click", "Search", "Purchase"]
+```
+
+When a bounded deque reaches its capacity, appending a new element to one end automatically evicts an element from the opposite end in $O(1)$ time. This is ideal for fixed-size sliding buffers, circular activity logs, and real-time metrics collection.
+
+### The Trade-Off: Lookups vs. Boundary Mutations
+
+Because a `deque` uses doubly linked memory blocks rather than a single contiguous block of RAM, it introduces a standard computer science trade-off:
 
 | Operation | Python `list` (Dynamic Array) | `collections.deque` (Doubly Linked Blocks) |
 |---|---|---|
@@ -59,130 +106,121 @@ Because a `deque` is a doubly linked structure rather than a single contiguous b
 | **Insert / Pop (Left End)** | $O(N)$ (forces element shifting) | $O(1)$ (pointer update) |
 | **Middle Insertion / Deletion** | $O(N)$ (element shifting) | $O(N)$ (pointer traversal) |
 | **Random Access Lookup (`seq[i]`)** | **$O(1)$** (instant address arithmetic) | **$O(N)$** (pointer traversal from nearest end) |
-| **Memory Overhead** | Low (single contiguous array buffer) | Higher (node pointers & block overhead) |
+| **Memory Overhead** | Low (contiguous buffer) | Higher (node pointers & block overhead) |
 
 **Rule of Thumb:**
-- Use a **standard `list`** when you need fast random reads by index (`arr[i]`) or frequent slicing.
+- Use a **standard `list`** when you need fast random reads by index (`arr[i]`) or frequent array slicing.
 - Use a **`deque`** when your primary workload involves adding or removing elements at either or both ends.
 
 ### Common Use Cases for a Deque
-1. **Work-Stealing Schedulers:** In multithreaded systems, each worker thread processes tasks from the front of its own deque. When an idle worker runs out of tasks, it can "steal" a task from the *back* of a busy worker's deque without locking the front.
-2. **Palindrome Checking:** Place characters in a deque and verify symmetry by repeatedly popping simultaneously from the left and right ends.
-3. **Sliding Window Processing:** Maintain a rolling window of recent values or monotonic candidate indices for running calculations.
+1. **Recent History & Undo Buffers:** Maintain the last $K$ user actions using `maxlen=K`.
+2. **Palindrome Checking:** Verify sequence symmetry by popping simultaneously from both ends.
+3. **Sliding Window Processing:** Maintain rolling windows or monotonic candidate indices for extreme-value queries.
 
 ---
 
-## 2. The Priority Queue
+## 2. Priority Queues: A Forward Look to Week 12
 
-Imagine a hospital emergency room where patients wait to see a doctor:
-- Patient A arrives at 1:00 PM with a paper cut.
-- Patient B arrives at 1:05 PM with acute chest pain.
+While standard queues enforce FIFO arrival order and deques provide bidirectional access, certain systems must serve tasks by **urgency or priority** rather than arrival time (such as emergency room triage or operating system process scheduling).
 
-If the emergency room used a strict FIFO Queue, Patient A would be treated first while Patient B waited in danger. Instead, hospitals use a **Priority Queue**.
+This functionality is provided by a **Priority Queue**, where the item with the highest priority is always extracted first. Priority Queues are optimally implemented using a tree structure known as a **Binary Heap** (backed by Python's `heapq` module), which performs insertions and removals in $O(\log N)$ logarithmic time.
 
-In a Priority Queue, FIFO arrival order is completely replaced by priority weighting: **the item with the highest priority is always served first, regardless of when it joined the line.**
-
-```text
-Arrival Order:   [Paper Cut (Priority 3)] -> [Chest Pain (Priority 1)] -> [Broken Leg (Priority 2)]
-                                  │
-                          Priority Queue
-                                  ▼
-Service Order:   1. Chest Pain (Priority 1)
-                 2. Broken Leg (Priority 2)
-                 3. Paper Cut  (Priority 3)
-```
-
-### Python's `heapq` Module
-
-Priority Queues are typically implemented using a specialized tree structure called a **Binary Heap** (which we explore in detail in Week 8). 
-
-In Python, we do not use lists with repeated sorting or `collections.deque` for priority scheduling. Instead, we use the standard library's **`heapq`** module.
-
-- **Underlying structure:** A binary heap represented inside a standard Python list.
-- **Time Complexity:** Inserting an element (`heappush`) and removing the top element (`heappop`) both run in **$O(\log N)$ Logarithmic Time**. This is vastly faster than re-sorting a list ($O(N \log N)$), while providing continuous priority order.
-- **Min-Heap Convention:** By default, Python's `heapq` is a **Min-Heap**. The *smallest* number is treated as having the highest priority. If you need a Max-Heap (where larger numbers are served first), multiply priority scores by `-1`.
+> **Curriculum Pointer:** Priority Queues and Binary Heaps are covered in depth in **Week 12**. For this week, focus on mastering FIFO Queues and Double-Ended Queues (`collections.deque`).
 
 ---
 
-## Try it Yourself
+## 3. Deque in Action
 
-**Scenario:** Implement both data structures to solve real-world problems:
-1. Verify if words are palindromes using `collections.deque`.
-2. Manage patient triage in a hospital emergency room using `heapq`.
+### Application 1: Palindrome Verification
+A palindrome reads identical forwards and backwards. By placing characters into a `deque`, we can compare characters from both ends simultaneously in $O(1)$ time per check:
 
 ```python
 from collections import deque
-import heapq
 
-# --- 1. Deque: Palindrome Checker ---
 def is_palindrome(text: str) -> bool:
-    clean = "".join(ch.lower() for ch in text if ch.isalnum())
-    d = deque(clean)
+    """Check if text is a palindrome using a double-ended queue."""
+    clean_chars = deque(ch.lower() for ch in text if ch.isalnum())
     
-    while len(d) > 1:
-        if d.popleft() != d.pop():
+    while len(clean_chars) > 1:
+        if clean_chars.popleft() != clean_chars.pop():
             return False
+            
     return True
 
 assert is_palindrome("Racecar") is True
+assert is_palindrome("A man, a plan, a canal: Panama") is True
 assert is_palindrome("Antigravity") is False
 print("Palindrome checks passed successfully!")
-
-
-# --- 2. Priority Queue: Hospital ER Triage ---
-er_queue = []
-
-# Patients arrive: (Priority_Score, Patient_Name)
-# Lowest number = highest urgency (Min-Heap)
-heapq.heappush(er_queue, (3, "Alice (Paper Cut)"))
-heapq.heappush(er_queue, (1, "Bob (Heart Attack)"))
-heapq.heappush(er_queue, (2, "Charlie (Broken Leg)"))
-
-# The doctor is ready: the patient with the highest urgency is dequeued first
-priority, patient = heapq.heappop(er_queue)
-
-assert patient == "Bob (Heart Attack)"
-print(f"Doctor is seeing: {patient} [Priority Level {priority}]")
 ```
-```text
-Palindrome checks passed successfully!
-Doctor is seeing: Bob (Heart Attack) [Priority Level 1]
+
+### Application 2 (Advanced): Sliding Window Maximum
+**Problem:** Given an array `nums` and a sliding window size `k`, find the maximum value in every window of size `k` as the window slides from left to right.
+
+A brute-force scan takes $O(N \times k)$ time. Using a **monotonic deque of indices**, we can solve it in optimal **$O(N)$ linear time**:
+- The deque stores **indices** of elements.
+- We maintain the property that values corresponding to indices in the deque are in **strictly decreasing order** (`nums[deque[0]]` is always the window's maximum).
+- Before adding index `i`, we pop indices from the back of the deque as long as their values are smaller than `nums[i]` (they can never be the maximum again).
+- We discard indices from the front that fall outside the active window (`deque[0] <= i - k`).
+
+```python
+def max_sliding_window(nums: list[int], k: int) -> list[int]:
+    """
+    Finds maximum value in each sliding window of size k using a monotonic deque.
+    Time Complexity: O(N) - each index is added and removed at most once.
+    Space Complexity: O(k) - deque holds at most k indices.
+    """
+    if not nums or k == 0:
+        return []
+
+    d = deque()  # Stores candidate indices in decreasing value order
+    output = []
+
+    for i in range(len(nums)):
+        # 1. Remove indices that are outside the current window
+        if d and d[0] <= i - k:
+            d.popleft()
+
+        # 2. Maintain monotonic decreasing order:
+        # Remove indices from rear whose values are <= current value
+        while d and nums[d[-1]] <= nums[i]:
+            d.pop()
+
+        # 3. Add current index as a candidate
+        d.append(i)
+
+        # 4. Once the first window of size k is complete, record the maximum (at front)
+        if i >= k - 1:
+            output.append(nums[d[0]])
+
+    return output
+
+
+# Demonstration
+arr = [1, 3, -1, -3, 5, 3, 6, 7]
+k = 3
+result = max_sliding_window(arr, k)
+# Windows: [1, 3, -1] -> 3; [3, -1, -3] -> 3; [-1, -3, 5] -> 5; [-3, 5, 3] -> 5; [5, 3, 6] -> 6; [3, 6, 7] -> 7
+assert result == [3, 3, 5, 5, 6, 7]
+print("Sliding Window Maximum computed in O(N):", result)
 ```
 
 ---
 
 ## Common Mistakes
 
-- **Using `.pop(0)` on standard lists:** Using `my_list.pop(0)` or `my_list.insert(0, val)` during technical interviews is an immediate red flag. It proves a lack of understanding regarding array memory shifting ($O(N)$ penalty). If you need front-of-sequence modifications, always use `collections.deque`.
-- **Randomly indexing into a `deque`:** Because a `deque` is a doubly linked structure under the hood, accessing elements in the middle (e.g., `d[5000]`) requires walking through node pointers and runs in $O(N)$ time. If you need fast random index lookups, use a standard Python list.
-- **Sorting a list to simulate a Priority Queue:** Appending items to a standard list and calling `.sort()` runs in $O(N \log N)$ time per insertion. Using `heapq.heappush()` runs in $O(\log N)$ time and keeps the collection organized without full sorting passes.
-- **Forgetting that `heapq` is a Min-Heap:** By default, Python pops the smallest number first. If you want the largest number to pop first, invert priority weights by multiplying them by `-1`.
-- **Forgetting imports:** Neither `deque` nor `heapq` exist in Python's default global namespace. You must explicitly write `from collections import deque` and `import heapq`.
+- **Using `list.pop(0)` or `list.insert(0, val)`:** Calling mutations at the front of a standard Python list is an $O(N)$ operation because all subsequent items must shift in contiguous memory. On large inputs, this creates severe performance slowdowns. Always use `collections.deque` when front insertions or deletions are required.
+- **Randomly indexing into a `deque`:** Accessing elements in the middle of a `deque` (such as `d[5000]`) is slow because CPython must traverse node pointers from the nearest end in $O(N)$ time. If your algorithm requires fast random lookups by index, use a standard Python list.
+- **Unintended eviction with `maxlen`:** If you specify `maxlen`, appending beyond capacity silently drops the opposite element. Ensure this circular buffer behavior is intended before setting `maxlen`.
 
 ---
 
 ## Key Takeaway
 
-When standard FIFO queues are too restrictive, we turn to specialized queues:
-- A **Deque (`collections.deque`)** is an optimized doubly linked structure that provides bidirectional **$O(1)$ insertions and deletions** at both the front (`appendleft` / `popleft`) and back (`append` / `pop`). However, random index lookups in the middle take $O(N)$ time.
-- A **Priority Queue (`heapq`)** abandons FIFO order entirely to ensure elements with the highest priority are always processed first. Backed by a binary min-heap, insertions and extractions run in **$O(\log N)$ time**.
-
----
-
-## Quick Glossary
-
-| Term | Meaning |
-|---|---|
-| **Deque** | Double-Ended Queue; an abstract data type allowing $O(1)$ insertions and deletions at both ends. |
-| **`appendleft()` / `popleft()`** | Methods specific to `deque` that modify the front of the collection in $O(1)$ constant time. |
-| **Doubly Linked Blocks** | The internal CPython implementation of `deque`, storing chunks of elements linked by pointers. |
-| **Priority Queue** | An abstract data type where elements are dequeued according to assigned priority rather than arrival order. |
-| **Heap** | A specialized tree-based data structure that satisfies the heap property and powers efficient Priority Queues. |
-| **`heapq`** | Python's standard library module providing binary min-heap algorithms over standard lists in $O(\log N)$ time. |
+A **Deque (`collections.deque`)** is a doubly linked block data structure that provides bidirectional **$O(1)$ constant time** mutations at both ends (`append`, `appendleft`, `pop`, and `popleft`). While random index access in the middle takes $O(N)$ time, deques are the optimal choice for rolling history buffers, palindrome verification, and advanced monotonic sliding window problems.
 
 ---
 
 ## References
 
 - [Python Documentation: collections.deque](https://docs.python.org/3/library/collections.html#collections.deque)
-- [Python Documentation: heapq module](https://docs.python.org/3/library/heapq.html)
+- [LeetCode 239: Sliding Window Maximum](https://leetcode.com/problems/sliding-window-maximum/)

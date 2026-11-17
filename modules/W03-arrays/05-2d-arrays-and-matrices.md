@@ -1,113 +1,26 @@
 # 2D Arrays and Matrices
 
-So far, we have only worked with flat, 1-dimensional arrays. However, many real-world engineering problems—like building a chessboard, processing pixel grids in images, or writing an Excel clone—require data to be organized in a grid of rows and columns. 
+---
 
-In computer science, we represent this grid using a **2D Array** (often called a **Matrix**).
+## Learning Objectives
+
+By the end of this topic, you will be able to:
+
+- Recap the structure of **2D arrays (matrices)** in Python as lists of list references.
+- Diagnose and avoid the **`[[0] * cols] * rows` shallow-copy trap** where every row references the exact same list in memory.
+- Safely initialize rectangular matrices of arbitrary dimensions using list comprehensions.
+- Execute systematic **row-major matrix traversals** to compute row sums and column sums in $O(R \times C)$ time.
+- Implement **matrix transposition** to convert an $R \times C$ matrix into a $C \times R$ matrix.
 
 ---
 
-## 1. What is a 2D Array?
+## Overview
 
-A 2D Array is simply an array where every element inside of it is *another array*. 
+In Semester 1 (Week 6), you were introduced to 2D lists for storing grid data like tables and game boards. Now in DSA, we treat the 2D array (or **Matrix**) through the lens of memory allocation, pointer aliasing, and asymptotic traversal complexity.
 
-In Python, we create this by writing a list of lists.
-```python
-grid = [
-    [1, 2, 3],
-    [4, 5, 6],
-    [7, 8, 9]
-]
-```
-Even though we typed it out nicely across multiple lines to look like a box, Python just sees a list containing three inner lists.
+Working with multidimensional data introduces subtle traps in Python—most notably, unintentional reference sharing during grid creation that can cause difficult bugs. 
 
----
-
-## 2. Accessing Elements (Row, then Column)
-
-To read or change a value inside a 2D array, you must use two sets of brackets: `matrix[row][col]`.
-- The first bracket selects the **Row** (the inner list).
-- The second bracket selects the **Column** (the specific item inside that inner list).
-
-*Remember: In computer science, everything is 0-indexed!*
-
-```python
-# From the grid above:
-print(grid[0][0])  # Prints 1 (Top-Left corner)
-print(grid[1][2])  # Prints 6 (Middle row, far right)
-print(grid[2][1])  # Prints 8 (Bottom row, middle)
-```
-
----
-
-## 3. Finding the Dimensions
-
-When given a matrix in an interview, you often need to know exactly how big it is before you start looping.
-
-- **Rows:** The number of rows is just the length of the outer list: `len(grid)`
-- **Columns:** The number of columns is the length of the first inner list: `len(grid[0])`
-
-*(Note: We assume the matrix is a perfect rectangle, meaning all rows have the exact same number of columns).*
-
----
-
-## 4. Traversing a Matrix
-
-To visit every single item in a 1D array, we use a single `for` loop. To visit every single item in a 2D array, we must use a **Nested Loop**.
-
-The outer loop goes down row by row. The inner loop goes across column by column.
-
-```python
-def print_all(matrix):
-    rows = len(matrix)
-    cols = len(matrix[0])
-    
-    for r in range(rows):           # Outer loop: Rows
-        for c in range(cols):       # Inner loop: Columns
-            print(matrix[r][c])
-```
-
-**Time Complexity:** If the matrix is a perfect square of size $N \times N$, this nested loop takes $O(N^2)$ Quadratic Time. However, if the matrix is a rectangle with $R$ rows and $C$ columns, the time complexity is accurately stated as **$O(R \times C)$**.
-
----
-
-## Try it Yourself
-
-**Scenario:** You are building a Tic-Tac-Toe game. You want to write a function that checks if the middle square is currently taken by "X".
-
-*Your Spec:*
-1. Create a 3x3 matrix representing a game board.
-2. The middle row is index 1.
-3. The middle column is index 1.
-4. Write an `assert` statement that checks `board[1][1]`.
-
-```python
-# 1. Create the board
-board = [
-    ["O", "Empty", "X"],
-    ["Empty", "X", "Empty"],
-    ["O", "Empty", "O"]
-]
-
-# 2. Check the middle square
-assert board[1][1] == "X"
-print("The middle square is taken by X!")
-```
-```text
-The middle square is taken by X!
-```
-
----
-
-## Common Mistakes
-
-- **Confusing Matrix Indices with Math Coordinates:** In traditional mathematics graphing (Cartesian planes), you write $(x, y)$ where $x$ is horizontal and $y$ is vertical. **Matrices are the exact opposite!** `matrix[r][c]` means the first number is vertical (the row), and the second number is horizontal (the column). This trips up many beginners.
-- **Out of Bounds Errors (`IndexError`):** Because indices start at 0, the last row is `len(matrix) - 1`. If you try to access `matrix[len(matrix)][0]`, your program will instantly crash.
-
----
-
-## Key Takeaway
-
-A 2D Array (Matrix) is an array of arrays used to represent grids. You access elements using `matrix[row][column]`, which requires careful attention because the vertical Row is always selected *before* the horizontal Column. To process all elements in a matrix, you use a nested loop which runs in $O(R \times C)$ time.
+In this lesson, we conduct a focused recap of matrix mechanics, dismantle the classic list multiplication trap, and implement core matrix operations including row/column reductions and transposition.
 
 ---
 
@@ -115,12 +28,214 @@ A 2D Array (Matrix) is an array of arrays used to represent grids. You access el
 
 | Term | Meaning |
 |---|---|
-| **2D Array / Matrix** | A data structure consisting of an array of arrays, representing a grid of rows and columns. |
-| **Row** | A horizontal sequence of items in a matrix (selected by the first index). |
-| **Column** | A vertical sequence of items in a matrix (selected by the second index). |
-| **IndexError** | An error thrown by Python when you try to access a row or column index that does not exist. |
+| **Matrix (2D Array)** | A rectangular grid of data elements arranged in $R$ rows and $C$ columns, represented in Python as a list of lists. |
+| **Row-Major Order** | Traversing a matrix row by row: visiting all columns of row 0, then all columns of row 1, and so on. |
+| **Reference Sharing (Aliasing)** | A bug where multiple outer list indices point to the exact same list object in memory. |
+| **Matrix Transposition** | Flipping a matrix over its main diagonal, switching row and column indices ($M^T[c][r] = M[r][c]$). |
+
+---
+
+## 1. Quick Recap: 2D Lists in Python
+
+A matrix is an outer list containing $R$ inner lists, where each inner list represents a row of length $C$:
+
+```python
+grid = [
+    [10, 20, 30],
+    [40, 50, 60]
+]
+
+rows = len(grid)        # 2 rows
+cols = len(grid[0])     # 3 columns
+```
+
+* Elements are accessed using **`matrix[row][col]`** (row index vertical first, column index horizontal second).
+* Both rows and columns are 0-indexed: `grid[1][2]` accesses row 1, column 2 (value `60`).
+
+---
+
+## 2. The Critical Trap: `[[0] * cols] * rows`
+
+A very common bug in Python occurs when students attempt to create an empty $R \times C$ matrix using the multiplication operator:
+
+```python
+# THE DANGEROUS TRAP:
+rows, cols = 3, 3
+bad_matrix = [[0] * cols] * rows
+
+# Now let's modify only the top-left corner:
+bad_matrix[0][0] = 99
+print(bad_matrix)
+```
+### What Prints:
+```text
+[[99, 0, 0], [99, 0, 0], [99, 0, 0]]
+```
+
+### Why Did All Three Rows Change?
+The inner `[0] * cols` creates **one single list** in memory: `[0, 0, 0]`.
+When you multiply that list by `* rows`, Python **does not create 3 independent rows**. Instead, it creates an outer list that holds **3 references pointing to the exact same inner list**:
+
+```text
+bad_matrix:
+[ row 0 ] ──┐
+[ row 1 ] ──┼──► [ 0, 0, 0 ]  (A single shared list in RAM!)
+[ row 2 ] ──┘
+```
+Modifying `bad_matrix[0][0]` mutates the single shared list, which reflects across every single row!
+
+### The Correct Fix: Use a List Comprehension
+To guarantee that each row is an independent, distinct list allocated separately in memory, use a list comprehension:
+
+```python
+# THE CORRECT PATTERN:
+rows, cols = 3, 3
+good_matrix = [[0] * cols for _ in range(rows)]
+
+good_matrix[0][0] = 99
+print(good_matrix)
+```
+```text
+[[99, 0, 0], [0, 0, 0], [0, 0, 0]]
+```
+
+---
+
+## 3. Matrix Traversal: Row Sums and Column Sums
+
+To process a matrix containing $R$ rows and $C$ columns, we use a nested loop running in **$O(R \times C)$ Time Complexity**:
+
+```python
+def compute_matrix_sums(matrix):
+    rows = len(matrix)
+    cols = len(matrix[0])
+    
+    # 1. Row Sums: Iterate row by row
+    row_sums = []
+    for r in range(rows):
+        current_sum = 0
+        for c in range(cols):
+            current_sum += matrix[r][c]
+        row_sums.append(current_sum)
+        
+    # 2. Column Sums: Iterate column by column
+    col_sums = []
+    for c in range(cols):
+        current_sum = 0
+        for r in range(rows):
+            current_sum += matrix[r][c]
+        col_sums.append(current_sum)
+        
+    return row_sums, col_sums
+
+# Verification
+sample = [
+    [1, 2, 3],
+    [4, 5, 6]
+]
+r_sums, c_sums = compute_matrix_sums(sample)
+assert r_sums == [6, 15]      # [1+2+3, 4+5+6]
+assert c_sums == [5, 7, 9]     # [1+4, 2+5, 3+6]
+print("Row and Column sums verified!")
+```
+```text
+Row and Column sums verified!
+```
+
+---
+
+## 4. Matrix Transposition ($R \times C \to C \times R$)
+
+**Transposing** a matrix interchanges its rows and columns: element at row $r$, column $c$ moves to row $c$, column $r$:
+
+```text
+Original (2 x 3):         Transposed (3 x 2):
+[ 1,  2,  3 ]             [ 1,  4 ]
+[ 4,  5,  6 ]     ──►     [ 2,  5 ]
+                          [ 3,  6 ]
+```
+
+```python
+def transpose_matrix(matrix):
+    rows = len(matrix)
+    cols = len(matrix[0])
+    
+    # Initialize a new matrix with dimensions C x R
+    transposed = [[0] * rows for _ in range(cols)]
+    
+    for r in range(rows):
+        for c in range(cols):
+            transposed[c][r] = matrix[r][c]
+            
+    return transposed
+
+# Verification
+original = [
+    [1, 2, 3],
+    [4, 5, 6]
+]
+expected = [
+    [1, 4],
+    [2, 5],
+    [3, 6]
+]
+assert transpose_matrix(original) == expected
+print("Matrix transposition verified!")
+```
+```text
+Matrix transposition verified!
+```
+* **Time Complexity:** $O(R \times C)$ (Visits all cells once).
+* **Auxiliary Space:** $O(R \times C)$ (Allocates the transposed result matrix).
+
+---
+
+## Try it Yourself
+
+**Scenario:** Given an $N \times N$ square matrix, compute the sum of the **main diagonal** (elements where `r == c`).
+
+```python
+def main_diagonal_sum(matrix):
+    n = len(matrix)
+    total = 0
+    # Optimize: A single loop is sufficient!
+    for i in range(n):
+        total += matrix[i][i]
+    return total
+
+square = [
+    [5, 1, 9],
+    [3, 7, 2],
+    [8, 4, 6]
+]
+
+# 5 + 7 + 6 = 18
+assert main_diagonal_sum(square) == 18
+print("Main diagonal sum verified!")
+```
+```text
+Main diagonal sum verified!
+```
+
+*Note:* Because the main diagonal only has $N$ elements, scanning `matrix[i][i]` with a single loop takes **$O(N)$ time**, rather than a full nested $O(N^2)$ traversal!
+
+---
+
+## Common Mistakes
+
+- **Using `[[0] * C] * R` to Initialize Grids:** This copies the reference to the same row $R$ times. Always use a list comprehension `[[0] * C for _ in range(R)]`.
+- **Mixing Up Row and Column Dimensions:** Writing `rows = len(matrix[0])` and `cols = len(matrix)`. The outer list length is the number of rows; the inner list length is the number of columns.
+- **Transposing Non-Square Matrices In-Place:** You cannot transpose a non-square matrix ($2 \times 3 \to 3 \times 2$) in-place within the same list because its outer and inner dimensions must change.
+
+---
+
+## Key Takeaway
+
+In Python, a 2D matrix is an array of list references. Initializing grids with `[[0] * cols] * rows` creates a dangerous reference aliasing bug; grids must always be allocated using list comprehensions. Traversing an $R \times C$ matrix runs in $O(R \times C)$ time, while operations like transposition systematically swap row and column indices ($M^T[c][r] = M[r][c]$).
 
 ---
 
 ## References
-- [GeeksforGeeks: Multidimensional Lists in Python](https://www.geeksforgeeks.org/multi-dimensional-lists-in-python/)
+
+- [Python Documentation: Nested List Comprehensions](https://docs.python.org/3/tutorial/datastructures.html#nested-list-comprehensions)
+- [GeeksforGeeks: Matrix Transposition](https://www.geeksforgeeks.org/program-to-find-transpose-of-a-matrix/)

@@ -1,113 +1,27 @@
 # Memoisation (Caching)
 
-In the last lesson, we saw that naïve Tree Recursion (like our Fibonacci function) results in an incredibly slow **$O(2^N)$ Exponential Time** complexity. 
+---
 
-The problem is that the function has amnesia. It calculates `fib(5)`, and then completely forgets the answer. When the right side of the tree asks for `fib(5)` again, it has to redo all the exact same math from scratch. 
+## Learning Objectives
 
-To fix this, we need to give our function a memory. This technique is called **Memoisation**.
+By the end of this topic, you will be able to:
+
+- Define **Memoisation** as a top-down caching strategy that stores the results of expensive function calls.
+- Identify the computational conditions that justify memoisation: **Overlapping Sub-problems** and **Deterministic Output**.
+- Implement manual memoisation in Python using an auxiliary dictionary (`memo`).
+- Apply Python's standard library decorator `from functools import lru_cache` to automate recursive caching.
+- Contrast exponential $O(2^N)$ tree recursion with linear $O(N)$ memoised execution.
+- Understand memoisation as a preview of the broader Dynamic Programming paradigm developed in Week 14.
 
 ---
 
-## 1. What is Memoisation?
+## Overview
 
-Memoisation (from the word "memorandum", meaning "to be remembered") is an optimization technique used to speed up computer programs. 
+In the previous lesson, we observed that naive Tree Recursion computes identical subproblems repeatedly, inflating computational cost to $O(2^N)$ exponential time.
 
-The logic is simple: **Never calculate the exact same input twice.**
-If a function requires intense math to solve a problem, we should save the answer to a dictionary. If the function is ever called again with that exact same input, we just pull the answer straight from the dictionary in $O(1)$ time!
+To eliminate this redundancy, we introduce **Memoisation**—an optimization strategy that gives our recursive function a memory. By recording each computed answer in an auxiliary data structure (such as a dictionary), any subsequent request for the same subproblem is answered instantly in $O(1)$ lookup time.
 
----
-
-## 2. Implementing Memoisation
-
-To memoise our Fibonacci function, we just need to pass a dictionary (which we'll call `memo`) into our function. 
-
-**The 3-Step Memoisation Process:**
-1. **Check:** Before doing any recursive math, check if the input `n` already exists as a key in the `memo` dictionary. If it does, return the saved answer instantly!
-2. **Calculate:** If it isn't in the dictionary, do the standard recursive math.
-3. **Save:** Before returning the final calculated answer, save it to the dictionary so you never have to calculate it again.
-
-```python
-def fib_memo(n, memo=None):
-    # Initialize the dictionary on the first run
-    if memo is None:
-        memo = {}
-        
-    # 1. CHECK: Have we seen this before?
-    if n in memo:
-        return memo[n]
-        
-    # Standard Base Cases
-    if n == 0: return 0
-    if n == 1: return 1
-        
-    # 2. CALCULATE: Do the standard tree recursion
-    answer = fib_memo(n - 1, memo) + fib_memo(n - 2, memo)
-    
-    # 3. SAVE: Store the answer for future branches to use
-    memo[n] = answer
-    
-    return answer
-```
-
----
-
-## 3. The Time Complexity Magic
-
-By adding those three simple steps, the right side of the recursion tree gets completely pruned (cut off). The computer zips down the left side of the tree, calculates the answers once, saves them to the dictionary, and when the right side of the tree asks for them, they are instantly returned in $O(1)$ time.
-
-This drops our Time Complexity from an unplayable **$O(2^N)$ Exponential Time** down to a lightning-fast **$O(N)$ Linear Time**.
-
----
-
-## Try it Yourself
-
-**Scenario:** In the last lesson, we saw that the naïve `fib(10)` took exactly **177 function calls** to complete. Let's run our memoised version with a call counter to see the difference.
-
-*Your Spec:*
-1. Set a global `calls = 0`.
-2. Write the `fib_memo` function from above, incrementing `calls` at the very top.
-3. Call `fib_memo(10)`.
-
-```python
-calls = 0
-
-def fib_memo(n, memo=None):
-    global calls
-    calls += 1
-    
-    if memo is None: memo = {}
-    if n in memo: return memo[n]
-    if n == 0: return 0
-    if n == 1: return 1
-        
-    answer = fib_memo(n - 1, memo) + fib_memo(n - 2, memo)
-    memo[n] = answer
-    return answer
-
-result = fib_memo(10)
-print(f"The 10th Fibonacci number is {result}.")
-print(f"It took {calls} function calls to find it!")
-
-assert result == 55
-```
-```text
-The 10th Fibonacci number is 55.
-It took 19 function calls to find it!
-```
-*We went from 177 calls down to 19 calls! If we ran `fib(50)`, we would go from 20 billion calls down to just 99 calls. That is the power of Memoisation.*
-
----
-
-## Common Mistakes
-
-- **The Mutable Default Argument Trap:** A very common mistake in Python is writing `def fib(n, memo={}):`. Because dictionaries are mutable, Python will use the *exact same dictionary* across entirely different function calls in your program. This can cause weird bugs if you try to calculate different sequences. Always use `memo=None` and create the dictionary inside the function!
-- **Python's Built-in Cheat Code:** In a real-world Python job, you rarely write manual `memo` dictionaries. You can just import Python's built-in decorator! If you put `@lru_cache(maxsize=None)` directly above your function, Python will automatically memoise the function for you behind the scenes! *(However, you must know how to do it manually for technical interviews).*
-
----
-
-## Key Takeaway
-
-Tree Recursion often suffers from $O(2^N)$ Exponential Time because it recalculates overlapping sub-problems. **Memoisation** is an optimization technique that gives the function a "memory" using a dictionary. By checking the dictionary before doing any math, and saving answers to the dictionary after doing math, we can prune the recursion tree and reduce the time complexity down to $O(N)$.
+> **Curriculum Note:** This lesson serves as an introductory preview of top-down caching. In **Week 14 (Dynamic Programming)**, we will build comprehensively on this foundation, studying state-transition equations, memoisation vs. bottom-up tabulation, and space optimization.
 
 ---
 
@@ -115,11 +29,164 @@ Tree Recursion often suffers from $O(2^N)$ Exponential Time because it recalcula
 
 | Term | Meaning |
 |---|---|
-| **Memoisation** | An optimization technique where the results of expensive function calls are stored and reused. |
-| **Overlapping Sub-problems** | When a recursive algorithm repeatedly calculates the exact same input branches. |
-| **`@lru_cache`** | A built-in Python decorator from the `functools` module that automatically memoises a function. |
+| **Memoisation** | An optimization technique where the results of deterministic function calls are cached for instant reuse upon identical inputs. |
+| **Overlapping Sub-problems** | A structural property where recursive execution trees evaluate the exact same subproblem instances repeatedly. |
+| **Lookup Cache (`memo`)** | A dictionary or array used to store input-output pairs during recursive execution. |
+| **`@lru_cache`** | A Python decorator from `functools` that automatically adds a Least Recently Used cache to a function. |
+| **Pruning** | Skipping entire branches of a recursion tree because the answer is already available in cache. |
+
+---
+
+## 1. What is Memoisation?
+
+The term **Memoisation** originates from the Latin word *memorandum* ("to be remembered"). 
+
+The core operational principle is straightforward: **Never calculate the answer to an identical subproblem twice.**
+
+When a function is called with argument `n`:
+1. **Check Cache:** Does `n` already exist in our cache? If yes, return the saved result in $O(1)$ time.
+2. **Compute:** If `n` is not in cache, compute the result via the standard recursive formula.
+3. **Store:** Before returning, save the computed result into the cache under key `n`.
+
+---
+
+## 2. Implementing Manual Memoisation
+
+To memoise our recursive Fibonacci function, we pass a dictionary `memo` across recursive invocations.
+
+```python
+def fib_memo(n: int, memo: dict = None) -> int:
+    """
+    Computes the nth Fibonacci number using top-down memoisation.
+    Time Complexity: O(N)
+    Space Complexity: O(N) auxiliary stack and dictionary space.
+    """
+    # 1. Initialize the memo dictionary on the top-level call
+    if memo is None:
+        memo = {}
+
+    # 2. CHECK: Return previously saved result if available
+    if n in memo:
+        return memo[n]
+
+    # Standard Base Cases
+    if n == 0:
+        return 0
+    if n == 1:
+        return 1
+
+    # 3. COMPUTE and 4. STORE in the memo dictionary
+    memo[n] = fib_memo(n - 1, memo) + fib_memo(n - 2, memo)
+    
+    return memo[n]
+```
+
+### Why Does Time Complexity Drop to $O(N)$?
+In the naive version, evaluating `fib(4)` generated 9 function calls because `fib(2)` and `fib(1)` were duplicated. 
+
+With memoisation:
+- The function computes `fib(0)`, `fib(1)`, `fib(2)`, $\dots$, `fib(n)` **exactly once**.
+- Whenever a duplicate branch is encountered, it is pruned immediately in $O(1)$ dictionary lookup time.
+- The total number of computations drops from an exponential $O(2^N)$ down to a predictable **$O(N)$ Linear Time**.
+
+---
+
+## 3. Automated Memoisation with `functools.lru_cache`
+
+Python provides a built-in standard library module that automates recursive caching without requiring manual dictionary plumbing:
+
+```python
+from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fib_cached(n: int) -> int:
+    """Computes nth Fibonacci number with automated CPython caching."""
+    if n == 0:
+        return 0
+    if n == 1:
+        return 1
+    return fib_cached(n - 1) + fib_cached(n - 2)
+```
+
+The `@lru_cache(maxsize=None)` decorator transparently intercepts function calls, checks an internal hash table, and memoises return values automatically.
+
+---
+
+## Try it Yourself
+
+**Scenario:** Let us compare call counts between naive Fibonacci and our memoised version to measure optimization efficiency directly.
+
+```python
+from functools import lru_cache
+
+call_count = 0
+
+def fib_memo_traced(n: int, memo: dict = None) -> int:
+    global call_count
+    call_count += 1
+    
+    if memo is None:
+        memo = {}
+        
+    if n in memo:
+        return memo[n]
+        
+    if n == 0:
+        return 0
+    if n == 1:
+        return 1
+        
+    memo[n] = fib_memo_traced(n - 1, memo) + fib_memo_traced(n - 2, memo)
+    return memo[n]
+
+
+# Test for n = 10
+call_count = 0
+ans_10 = fib_memo_traced(10)
+assert ans_10 == 55
+assert call_count == 19   # Down from 177 naive calls!
+print(f"fib_memo(10) = {ans_10} evaluated in {call_count} calls.")
+
+# Test for n = 50
+call_count = 0
+ans_50 = fib_memo_traced(50)
+assert ans_50 == 12586269025
+assert call_count == 99   # Naive would require ~40 billion calls!
+print(f"fib_memo(50) = {ans_50} evaluated in {call_count} calls.")
+
+# Test standard library decorator
+@lru_cache(maxsize=None)
+def fib_auto(n: int) -> int:
+    if n <= 1:
+        return n
+    return fib_auto(n - 1) + fib_auto(n - 2)
+
+assert fib_auto(50) == 12586269025
+print("lru_cache decorator computed fib(50) instantly!")
+```
+```text
+fib_memo(10) = 55 evaluated in 19 calls.
+fib_memo(50) = 12586269025 evaluated in 99 calls.
+lru_cache decorator computed fib(50) instantly!
+```
+
+---
+
+## Common Mistakes
+
+- **The Mutable Default Argument Trap:** Never write `def fib(n, memo={}):`. In Python, default dictionary arguments are evaluated once at function definition time, not at invocation time. All subsequent calls across your application would share the same dictionary instance, leading to state contamination. Always write `memo: dict = None` and initialize `if memo is None: memo = {}`.
+- **Memoising Non-Deterministic Functions:** Memoisation assumes that calling `f(x)` will *always* return the identical output for argument `x`. If a function reads a random number, depends on time, or queries mutable external state, memoisation will produce stale or incorrect results.
+- **Neglecting Space Complexity:** While memoisation reduces time complexity to $O(N)$, it requires $O(N)$ auxiliary memory to store cached key-value pairs plus $O(N)$ call stack frames. In Week 14, we will learn how bottom-up tabulation can often optimize space down to $O(1)$.
+
+---
+
+## Key Takeaway
+
+When recursive problems exhibit **overlapping subproblems**, **Memoisation** eliminates redundant computation by caching previously resolved values in an auxiliary dictionary or via `functools.lru_cache`. This reduces execution time from exponential $O(2^N)$ down to linear $O(N)$, establishing the top-down conceptual foundation for Dynamic Programming.
 
 ---
 
 ## References
-- [GeeksforGeeks: Memoization (1D, 2D and 3D)](https://www.geeksforgeeks.org/memoization-1d-2d-and-3d/)
+
+- [Python Documentation: functools.lru_cache](https://docs.python.org/3/library/functools.html#functools.lru_cache)
+- [GeeksforGeeks: Memoization Technique](https://www.geeksforgeeks.org/memoization-1d-2d-and-3d/)
