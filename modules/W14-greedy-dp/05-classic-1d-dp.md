@@ -55,36 +55,9 @@ In this module, we dissect each of these canonical patterns, establishing clear 
 
 ---
 
-## 1. Pattern 1: Circular House Robber (House Robber II)
+## 1. Pattern 1: Coin Change (Fewest Coins)
 
-In [File 04](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W14-greedy-dp/04-tabulation-bottom-up.md), we solved the linear House Robber problem where houses are arranged in a straight line.
-
-Now consider the circular variant: **House Robber II**.
-The houses are arranged in a **circle**. That means the first house is adjacent to the last house!
-If you rob the first house (`nums[0]`), you **cannot** rob the last house (`nums[n - 1]`). Conversely, if you rob the last house, you cannot rob the first house.
-
-```text
-Circular Arrangement:
-        House 0  ----  House 1
-          /              \
-     House 3  -------- House 2
-  (House 0 and House 3 are adjacent!)
-```
-
-### The Reduction Trick
-A circular dependency breaks standard left-to-right topological ordering. How do we resolve it?
-Notice that among the two conflicting houses (`nums[0]` and `nums[n - 1]`), we can rob **at most one** of them:
-- **Case 1:** Exclude the last house. Solve linear House Robber on the slice: `nums[0 : n - 1]`.
-- **Case 2:** Exclude the first house. Solve linear House Robber on the slice: `nums[1 : n]`.
-
-The maximum loot possible on the circular street is simply:
-$$\text{Max Loot} = \max(\text{linear\_rob}(nums[0 : n - 1]), \; \text{linear\_rob}(nums[1 : n]))$$
-
-We have decomposed one complex cyclic problem into two standard linear problems, maintaining $O(N)$ time and $O(1)$ auxiliary space!
-
----
-
-## 2. Pattern 2: Coin Change (Fewest Coins)
+Coin change is the canonical 1D dynamic programming problem named in standard DSA curricula.
 
 ### Problem Statement
 You are given an integer array `coins` representing coin denominations and an integer `amount` representing a target total money.
@@ -102,7 +75,7 @@ $$dp[i] = \min_{c \in coins, \; c \le i} \left(1 + dp[i - c]\right)$$
 
 ### Step 3: Base Cases and Sentinel Values
 - Base Case: $dp[0] = 0$ (0 coins are needed to make amount 0).
-- Initialization: Set $dp[i] = \infty$ for all $i > 0$. In Python, we can initialize with `amount + 1` (since the absolute maximum coins possible using 1-cent coins is `amount`, so `amount + 1` serves as an unreachable sentinel).
+- Initialization: Set $dp[i] = \infty$ for all $i > 0$. In Python, we initialize with `amount + 1` (since the absolute maximum coins possible using 1-cent coins is `amount`, so `amount + 1` serves as an unreachable sentinel).
 - Unsolvable Check: If $dp[amount]$ remains `amount + 1`, no valid combination exists; return `-1`.
 
 ```text
@@ -114,6 +87,25 @@ dp[5] = min(...) = 1               (coin 5)
 ...
 dp[11] = 1 + dp[11 - 5] = 1 + dp[6] = 1 + 2 = 3 (Coins: [5, 5, 1])
 ```
+
+---
+
+## 2. Pattern 2: Circular House Robber (House Robber II)
+
+In [04-tabulation-bottom-up.md](04-tabulation-bottom-up.md), we solved the linear House Robber problem where houses are arranged in a straight line.
+
+In **House Robber II**, houses are arranged in a **circle**, meaning the first and last houses are adjacent:
+- Robbing house $0$ prevents robbing house $n - 1$.
+- Robbing house $n - 1$ prevents robbing house $0$.
+
+### The Reduction Trick
+Because you can rob at most one of the two boundary houses, break the cycle into two standard linear slices:
+1. Exclude the last house: run linear House Robber on `nums[0 : n - 1]`.
+2. Exclude the first house: run linear House Robber on `nums[1 : n]`.
+
+$$\text{Max Loot} = \max(\text{linear\_rob}(nums[0 : n - 1]), \; \text{linear\_rob}(nums[1 : n]))$$
+
+Decomposing the cyclic constraint into two linear passes preserves $O(N)$ time and $O(1)$ auxiliary space.
 
 ---
 
@@ -356,4 +348,4 @@ if __name__ == "__main__":
 3. **Ending State Invariant (LIS):** When comparisons depend on previous element attributes, define the state as ending *at* index $i$, then scan all predecessors $j < i$.
 4. **Partition DP (Word Break):** Use a boolean array to record whether a prefix is decomposable, checking all valid split suffixes.
 
-In the next topic, [06-2d-dp.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W14-greedy-dp/06-2d-dp.md), we expand from 1D vectors into **2D Dynamic Programming**, mastering Grid Navigation, Longest Common Subsequence (LCS), and the Classical 0/1 Knapsack Problem.
+In the next topic, [06-2d-dp.md](06-2d-dp.md), we expand from 1D vectors into **2D Dynamic Programming**, mastering Grid Navigation, Longest Common Subsequence (LCS), and the Classical 0/1 Knapsack Problem.

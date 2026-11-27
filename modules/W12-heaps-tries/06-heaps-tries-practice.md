@@ -6,25 +6,28 @@
 
 By the end of this practice module, you will be able to:
 
-- Solve high-frequency technical interview problems using **Min-Heaps**, **Max-Heaps**, and **Tries**.
-- Apply the **Min-Heap of Size $K$ Pattern** to find extreme values in $O(N \log K)$ time.
-- Implement $K$-way stream consolidation (**Merge K Sorted Lists**) in $O(N \log K)$ time.
-- Implement the **Two-Heaps Pattern** to extract continuous medians from streaming data in $O(1)$ query time.
-- Schedule tasks with mandatory cooling delays (**Task Scheduler**) using max-heap frequencies.
-- Implement complete **Prefix Trees** with wildcard matching and prefix replacement.
-- Validate all solutions with self-contained unit assertions covering edge cases.
+- Solve classic technical interview challenges using **Min-Heaps**, **Max-Heaps**, and **Tries**.
+- Simulate reduction games using max-heaps (**Last Stone Weight**).
+- Maintain bounded heaps of size $K$ to solve geometry and frequency problems (**K Closest Points to Origin**, **Top K Frequent Words**, **Sort Characters By Frequency**).
+- Schedule tasks with mandatory cooling delays (**Task Scheduler**) using max-heap frequencies and a cooldown queue.
+- Build prefix trees to identify vocabulary properties (**Longest Word in Dictionary**).
+- Implement interactive autocomplete queries (**Search Suggestions System**).
+- Merge $K$ sorted streams with $O(K)$ space.
+- State written time and auxiliary space complexity under every algorithmic solution.
 
 ---
 
 ## Overview
 
-This lab practice module provides tested Python implementations for seven canonical algorithmic problems across Heaps, Priority Queues, and Tries.
-
-These problems test the direct application of:
-- Bounded heap size invariants for extreme value extraction.
-- Heap-backed priority queues for stream merging and task scheduling.
-- Two-heap synchronization for dynamic order statistics.
-- Trie prefix navigation and recursive wildcard backtracking.
+This lab practice module provides tested Python implementations for eight canonical platform problems on Heaps, Priority Queues, and Tries:
+1. **Last Stone Weight**
+2. **K Closest Points to Origin**
+3. **Top K Frequent Words**
+4. **Sort Characters By Frequency**
+5. **Task Scheduler**
+6. **Longest Word in Dictionary**
+7. **Search Suggestions System**
+8. **Merge K Sorted Arrays**
 
 ---
 
@@ -32,214 +35,157 @@ These problems test the direct application of:
 
 | Term | Meaning |
 |---|---|
-| **Bounded Heap** | A heap restricted to at most $K$ elements, running operations in $O(\log K)$ time. |
-| **Cooling Period** | The minimum number of intervals required between identical tasks in scheduling. |
-| **Stream Median** | The central value of a dynamically growing dataset. |
-| **Wildcard Query** | A pattern matching search where a token matches any arbitrary character. |
-| **Prefix Stemming** | Truncating a word to its shortest recognizable root prefix. |
+| **Bounded Heap** | A heap restricted to at most $K$ elements, bounding push/pop operations to $O(\log K)$ time. |
+| **Max-Heap Simulation** | Inverting values (e.g., `-weight`) to use Python's built-in `heapq` as a max-heap. |
+| **Cooling Period** | The minimum number of intervals required between identical task executions. |
+| **Multiway Merge** | Consolidating $K$ sorted input sequences into a single sorted output stream using a heap of size $K$. |
+| **Search Suggestions** | Returning the top lexicographical matching words for every typed character prefix. |
 
 ---
 
-## Problem 1: Kth Largest Element in an Array
+## Problem 1: Last Stone Weight
 
 ### Problem Statement
-Given an integer array `nums` and an integer `k`, return the $k^{\text{th}}$ largest element in the array.
-Note that it is the $k^{\text{th}}$ largest element in sorted order, not the $k^{\text{th}}$ distinct element.
-
-**Examples:**
-- `nums = [3, 2, 1, 5, 6, 4], k = 2` $\to$ Output: `5`
-- `nums = [3, 2, 3, 1, 2, 4, 5, 5, 6], k = 4` $\to$ Output: `4`
-
-### Algorithmic Strategy
-Maintain a **Min-Heap of size $K$**:
-- For each number in `nums`:
-  - If heap size $< k$: push `num`.
-  - Else if `num > heap[0]`: replace root with `num` using `heapreplace()`.
-- The root of the Min-Heap contains the $k^{\text{th}}$ largest element.
+You are given an array of integers `stones` where `stones[i]` is the weight of the $i^{\text{th}}$ stone. On each turn, we choose the **heaviest two stones** $x$ and $y$ (with $x \le y$). If $x == y$, both stones are destroyed. If $x \ne y$, stone $x$ is destroyed, and stone $y$ has new weight $y - x$. Repeat until at most one stone remains. Return the weight of the last remaining stone, or `0` if no stones remain.
 
 ```python
 import heapq
 from typing import List
 
 
-def find_kth_largest(nums: List[int], k: int) -> int:
-    """
-    Finds the kth largest element using a min-heap of size k.
-    Time Complexity: O(N log k)
-    Auxiliary Space: O(k)
-    """
+def last_stone_weight(stones: List[int]) -> int:
+    """Simulates stone smashing using a max-heap (via negated values)."""
+    # O(N log N) time, heapifies in O(N) and does at most N pops. O(N) space for max-heap list.
+    max_heap = [-s for s in stones]
+    heapq.heapify(max_heap)
+
+    while len(max_heap) > 1:
+        y = -heapq.heappop(max_heap)
+        x = -heapq.heappop(max_heap)
+        if y > x:
+            heapq.heappush(max_heap, -(y - x))
+
+    return -max_heap[0] if max_heap else 0
+```
+
+---
+
+## Problem 2: K Closest Points to Origin
+
+### Problem Statement
+Given an array of points where `points[i] = [x, y]` represents a point on the X-Y plane and an integer `k`, return the `k` closest points to the origin `(0, 0)`. The distance is the Euclidean distance $\sqrt{x^2 + y^2}$.
+
+```python
+def k_closest(points: List[List[int]], k: int) -> List[List[int]]:
+    """Finds the k closest points using a max-heap of size k."""
+    # O(N log k) time, maintains heap of size k across N points. O(k) space for heap.
+    max_heap = []
+
+    for x, y in points:
+        dist_sq = -(x * x + y * y)  # Negate for max-heap
+        if len(max_heap) < k:
+            heapq.heappush(max_heap, (dist_sq, [x, y]))
+        elif dist_sq > max_heap[0][0]:
+            heapq.heapreplace(max_heap, (dist_sq, [x, y]))
+
+    return [pt for _, pt in max_heap]
+```
+
+---
+
+## Problem 3: Top K Frequent Words
+
+### Problem Statement
+Given an array of strings `words` and an integer `k`, return the `k` most frequent strings. Return the answer sorted by frequency from highest to lowest. Words with the same frequency must be sorted in **lexicographical order**.
+
+```python
+from collections import Counter
+
+
+class Element:
+    """Wrapper to handle max frequency and min alphabetical tie-breaking."""
+    def __init__(self, count, word):
+        self.count = count
+        self.word = word
+
+    def __lt__(self, other):
+        if self.count == other.count:
+            return self.word > other.word  # Inverted for min-heap of size k
+        return self.count < other.count
+
+
+def top_k_frequent_words(words: List[str], k: int) -> List[str]:
+    """Finds top k frequent words with lexicographical tie-breaking."""
+    # O(N log k) time, counts frequencies and maintains heap of size k. O(N) space for hash map and heap.
+    counts = Counter(words)
     min_heap = []
-    for num in nums:
+
+    for word, count in counts.items():
+        elem = Element(count, word)
         if len(min_heap) < k:
-            heapq.heappush(min_heap, num)
-        elif num > min_heap[0]:
-            heapq.heapreplace(min_heap, num)
-    return min_heap[0]
-```
+            heapq.heappush(min_heap, elem)
+        elif elem > min_heap[0]:
+            heapq.heapreplace(min_heap, elem)
 
----
-
-## Problem 2: Merge K Sorted Lists
-
-### Problem Statement
-You are given an array of $K$ linked-lists `lists`, each linked-list is sorted in ascending order.
-Merge all the linked-lists into one sorted linked-list and return it.
-
-### Node Definition
-```python
-class ListNode:
-    def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
-```
-
-### Algorithmic Strategy
-1. Use a min-heap storing tuples: `(node.val, list_index, node)`.
-2. Push the head of each non-empty list into the heap.
-3. While the heap is not empty:
-   - Pop the smallest node.
-   - Attach it to the merged list.
-   - If the popped node has a `.next`, push `(node.next.val, list_index, node.next)` into the heap.
-4. Using `list_index` as the second tuple element prevents Python from comparing `ListNode` objects if values are equal.
-
-```python
-import heapq
-from typing import List, Optional
-
-
-def merge_k_lists(lists: List[Optional[ListNode]]) -> Optional[ListNode]:
-    """
-    Merges K sorted linked lists using a min-heap.
-    Time Complexity: O(N log K) where N is total nodes.
-    Auxiliary Space: O(K) active heap size.
-    """
-    min_heap = []
-
-    # Push initial heads of all non-empty lists
-    for idx, node in enumerate(lists):
-        if node is not None:
-            # Tuple: (node_val, list_idx, node_ref)
-            heapq.heappush(min_heap, (node.val, idx, node))
-
-    dummy = ListNode(0)
-    current = dummy
-
+    result = []
     while min_heap:
-        val, idx, node = heapq.heappop(min_heap)
-        current.next = node
-        current = current.next
-
-        if node.next is not None:
-            heapq.heappush(min_heap, (node.next.val, idx, node.next))
-
-    return dummy.next
+        result.append(heapq.heappop(min_heap).word)
+    return result[::-1]
 ```
 
 ---
 
-## Problem 3: Find Median from Data Stream
+## Problem 4: Sort Characters By Frequency
 
 ### Problem Statement
-Design a data structure that supports adding numbers from a continuous stream and finding the median in $O(1)$ time.
-
-### Algorithmic Strategy: The Two-Heaps Pattern
-- `max_heap` (lower half): stores the smaller half of numbers (negated values).
-- `min_heap` (upper half): stores the larger half of numbers.
-- Maintain balance: `len(max_heap) >= len(min_heap)` and difference $\le 1$.
+Given a string `s`, sort it in decreasing order based on the frequency of the characters.
 
 ```python
-import heapq
+def frequency_sort(s: str) -> str:
+    """Sorts characters by decreasing frequency using a max-heap."""
+    # O(N + U log U) time where U is unique characters (<= 62). O(U) space for heap and counts.
+    counts = Counter(s)
+    max_heap = [(-freq, char) for char, freq in counts.items()]
+    heapq.heapify(max_heap)
 
+    result = []
+    while max_heap:
+        neg_freq, char = heapq.heappop(max_heap)
+        result.append(char * (-neg_freq))
 
-class MedianFinder:
-    """
-    Tracks running medians using Two Heaps.
-    Time Complexity: O(log N) for add_num, O(1) for find_median.
-    Auxiliary Space: O(N).
-    """
-
-    def __init__(self):
-        self.max_heap = []  # Stores lower half (negated)
-        self.min_heap = []  # Stores upper half
-
-    def add_num(self, num: int) -> None:
-        heapq.heappush(self.max_heap, -num)
-
-        # Enforce order: max_heap root <= min_heap root
-        if self.max_heap and self.min_heap and (-self.max_heap[0] > self.min_heap[0]):
-            val = -heapq.heappop(self.max_heap)
-            heapq.heappush(self.min_heap, val)
-
-        # Enforce size balance
-        if len(self.max_heap) > len(self.min_heap) + 1:
-            val = -heapq.heappop(self.max_heap)
-            heapq.heappush(self.min_heap, val)
-        elif len(self.min_heap) > len(self.max_heap):
-            val = heapq.heappop(self.min_heap)
-            heapq.heappush(self.max_heap, -val)
-
-    def find_median(self) -> float:
-        if len(self.max_heap) > len(self.min_heap):
-            return float(-self.max_heap[0])
-        return (-self.max_heap[0] + self.min_heap[0]) / 2.0
+    return "".join(result)
 ```
 
 ---
 
-## Problem 4: Task Scheduler with Cooling Delay
+## Problem 5: Task Scheduler
 
 ### Problem Statement
-Given a characters array `tasks`, representing tasks a CPU must execute, and a non-negative cooling interval `n`:
-Each CPU interval can either execute a task or be idle. However, the same task must be separated by at least `n` intervals.
-Return the **minimum number of intervals** required to finish all tasks.
-
-**Example:**
-- `tasks = ["A", "A", "A", "B", "B", "B"], n = 2` $\to$ Output: `8`
-  Execution: `A -> B -> idle -> A -> B -> idle -> A -> B` (8 intervals).
-
-### Algorithmic Strategy
-Greedy choice with Max-Heap:
-1. Always prioritize the task with the **highest remaining frequency**!
-2. Use a max-heap of task frequencies and a queue tracking cooling tasks: `(frequency, available_time)`.
-3. In each time unit:
-   - Increment time.
-   - If cooling tasks become available at `current_time`, re-push them into the max-heap.
-   - Pop the highest frequency task from max-heap, decrement its frequency, and if $> 0$, put it in the cooling queue with `available_time = current_time + n`.
+Given a characters array `tasks`, representing CPU tasks, and an integer `n` (cooling intervals between identical tasks), return the minimum number of CPU intervals required to complete all tasks.
 
 ```python
-import heapq
 from collections import deque
-from typing import List
 
 
 def least_interval(tasks: List[str], n: int) -> int:
-    """
-    Calculates minimum intervals using a Max-Heap and Cooling Queue.
-    Time Complexity: O(N) where N is the number of tasks.
-    Auxiliary Space: O(1) - alphabet is bounded by 26 English letters.
-    """
-    counts = {}
-    for t in tasks:
-        counts[t] = counts.get(t, 0) + 1
-
-    # Max-heap storing negated frequencies
-    max_heap = [-cnt for cnt in counts.values()]
+    """Calculates minimum CPU intervals with cooling delays using max-heap and queue."""
+    # O(N) time, max-heap operates on at most 26 unique task letters. O(1) space for 26 letters.
+    counts = Counter(tasks)
+    max_heap = [-count for count in counts.values()]
     heapq.heapify(max_heap)
 
     time = 0
-    cooling_queue = deque()  # Tuples: (remaining_neg_cnt, available_at_time)
+    cooldown = deque()  # stores tuples: (remaining_neg_count, available_at_time)
 
-    while max_heap or cooling_queue:
+    while max_heap or cooldown:
         time += 1
-
         if max_heap:
-            cnt = heapq.heappop(max_heap) + 1  # Process 1 unit (negated)
-            if cnt < 0:
-                cooling_queue.append((cnt, time + n))
+            cnt = heapq.heappop(max_heap) + 1  # Process one instance
+            if cnt != 0:
+                cooldown.append((cnt, time + n))
 
-        # Check if cooling task is ready to rejoin heap
-        if cooling_queue and cooling_queue[0][1] == time:
-            ready_cnt, _ = cooling_queue.popleft()
+        if cooldown and cooldown[0][1] == time:
+            ready_cnt, _ = cooldown.popleft()
             heapq.heappush(max_heap, ready_cnt)
 
     return time
@@ -247,131 +193,98 @@ def least_interval(tasks: List[str], n: int) -> int:
 
 ---
 
-## Problem 5: Implement Trie (Prefix Tree)
+## Problem 6: Longest Word in Dictionary
 
 ### Problem Statement
-Implement the `Trie` class with `insert`, `search`, and `starts_with`.
+Given an array of strings `words`, return the longest word in `words` that can be built one character at a time by other words in `words`. If there is more than one possible answer, return the longest word with the smallest lexicographical order.
 
 ```python
 class TrieNode:
     def __init__(self):
         self.children = {}
-        self.is_end_of_word = False
+        self.word = None
 
 
-class Trie:
-    """
-    Standard Prefix Tree implementation.
-    Time Complexity: O(L) for insert, search, starts_with.
-    Auxiliary Space: O(N * L).
-    """
-
-    def __init__(self):
-        self.root = TrieNode()
-
-    def insert(self, word: str) -> None:
-        current = self.root
-        for ch in word:
-            if ch not in current.children:
-                current.children[ch] = TrieNode()
-            current = current.children[ch]
-        current.is_end_of_word = True
-
-    def search(self, word: str) -> bool:
-        current = self.root
-        for ch in word:
-            if ch not in current.children:
-                return False
-            current = current.children[ch]
-        return current.is_end_of_word
-
-    def starts_with(self, prefix: str) -> bool:
-        current = self.root
-        for ch in prefix:
-            if ch not in current.children:
-                return False
-            current = current.children[ch]
-        return True
-```
-
----
-
-## Problem 6: Design Add and Search Words Data Structure
-
-### Problem Statement
-Design a data structure that supports adding words and searching strings where `.` can match any letter.
-
-```python
-class WordDictionary:
-    """
-    Trie with wildcard backtracking support.
-    """
-
-    def __init__(self):
-        self.root = TrieNode()
-
-    def add_word(self, word: str) -> None:
-        current = self.root
-        for ch in word:
-            if ch not in current.children:
-                current.children[ch] = TrieNode()
-            current = current.children[ch]
-        current.is_end_of_word = True
-
-    def search(self, word: str) -> bool:
-        def dfs(node, index):
-            if index == len(word):
-                return node.is_end_of_word
-
-            ch = word[index]
-            if ch == ".":
-                for child in node.children.values():
-                    if dfs(child, index + 1):
-                        return True
-                return False
-
-            if ch in node.children:
-                return dfs(node.children[ch], index + 1)
-            return False
-
-        return dfs(self.root, 0)
-```
-
----
-
-## Problem 7: Replace Words (Prefix Stemming)
-
-### Problem Statement
-Given a dictionary of roots and a sentence, replace each word with the shortest prefix root.
-
-```python
-def replace_words(dictionary: List[str], sentence: str) -> str:
-    """
-    Prefix stemming via Trie traversal.
-    Time Complexity: O(D * L_root + W * L_word)
-    """
+def longest_word_in_dict(words: List[str]) -> str:
+    """Finds longest buildable word using Trie prefix verification."""
+    # O(W) time where W is total characters across all words. O(W) space for Trie nodes.
     root = TrieNode()
-    for prefix in dictionary:
-        current = root
-        for ch in prefix:
-            if ch not in current.children:
-                current.children[ch] = TrieNode()
-            current = current.children[ch]
-        current.is_end_of_word = True
-
-    def stem(word):
-        current = root
-        accum = []
+    for word in words:
+        curr = root
         for ch in word:
-            if ch not in current.children:
-                return word
-            current = current.children[ch]
-            accum.append(ch)
-            if current.is_end_of_word:
-                return "".join(accum)
-        return word
+            if ch not in curr.children:
+                curr.children[ch] = TrieNode()
+            curr = curr.children[ch]
+        curr.word = word
 
-    return " ".join(stem(w) for w in sentence.split(" "))
+    longest = ""
+    # DFS: only traverse through nodes that are complete words
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        for ch in sorted(node.children.keys(), reverse=True):
+            child = node.children[ch]
+            if child.word is not None:
+                if len(child.word) > len(longest) or (len(child.word) == len(longest) and child.word < longest):
+                    longest = child.word
+                stack.append(child)
+
+    return longest
+```
+
+---
+
+## Problem 7: Search Suggestions System
+
+### Problem Statement
+Given an array of strings `products` and a string `search_word`. After each character of `search_word` is typed, return at most three product names with common prefix sorted lexicographically.
+
+```python
+def suggested_products(products: List[str], search_word: str) -> List[List[str]]:
+    """Returns top 3 lexicographical suggestions per prefix."""
+    # O(N log N + L * K) time by sorting products and prefix scanning. O(N) space for product list.
+    products.sort()
+    result = []
+    prefix = ""
+
+    for ch in search_word:
+        prefix += ch
+        matches = []
+        for p in products:
+            if p.startswith(prefix):
+                matches.append(p)
+                if len(matches) == 3:
+                    break
+        result.append(matches)
+
+    return result
+```
+
+---
+
+## Problem 8: Merge K Sorted Arrays
+
+### Problem Statement
+You are given $K$ sorted arrays of integers. Merge all arrays into a single sorted array.
+
+```python
+def merge_k_arrays(arrays: List[List[int]]) -> List[int]:
+    """Merges K sorted arrays using a min-heap."""
+    # O(N log K) time where N is total elements across K arrays. O(K) space for heap.
+    min_heap = []
+    for arr_idx, arr in enumerate(arrays):
+        if arr:
+            heapq.heappush(min_heap, (arr[0], arr_idx, 0))
+
+    result = []
+    while min_heap:
+        val, arr_idx, elem_idx = heapq.heappop(min_heap)
+        result.append(val)
+        next_idx = elem_idx + 1
+        if next_idx < len(arrays[arr_idx]):
+            heapq.heappush(min_heap, (arrays[arr_idx][next_idx], arr_idx, next_idx))
+
+    return result
 ```
 
 ---
@@ -380,103 +293,89 @@ def replace_words(dictionary: List[str], sentence: str) -> str:
 
 ```python
 # -------------------------------------------------------------
-# Test Problem 1: Kth Largest Element
+# Test 1: Last Stone Weight
 # -------------------------------------------------------------
-assert find_kth_largest([3, 2, 1, 5, 6, 4], 2) == 5
-assert find_kth_largest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4) == 4
-assert find_kth_largest([1], 1) == 1
-
-
-# -------------------------------------------------------------
-# Test Problem 2: Merge K Sorted Lists
-# -------------------------------------------------------------
-def to_linked_list(arr):
-    dummy = ListNode(0)
-    curr = dummy
-    for x in arr:
-        curr.next = ListNode(x)
-        curr = curr.next
-    return dummy.next
-
-def to_array(head):
-    res = []
-    curr = head
-    while curr:
-        res.append(curr.val)
-        curr = curr.next
-    return res
-
-l1 = to_linked_list([1, 4, 5])
-l2 = to_linked_list([1, 3, 4])
-l3 = to_linked_list([2, 6])
-merged_head = merge_k_lists([l1, l2, l3])
-assert to_array(merged_head) == [1, 1, 2, 3, 4, 4, 5, 6]
-assert merge_k_lists([]) is None
-assert merge_k_lists([None, None]) is None
+assert last_stone_weight([2, 7, 4, 1, 8, 1]) == 1
+assert last_stone_weight([1]) == 1
+assert last_stone_weight([2, 2]) == 0
 
 
 # -------------------------------------------------------------
-# Test Problem 3: MedianFinder
+# Test 2: K Closest Points to Origin
 # -------------------------------------------------------------
-mf = MedianFinder()
-mf.add_num(1)
-mf.add_num(2)
-assert mf.find_median() == 1.5
-mf.add_num(3)
-assert mf.find_median() == 2.0
+pts = [[1, 3], [-2, 2]]
+res = k_closest(pts, 1)
+assert res == [[-2, 2]]
+
+pts2 = [[3, 3], [5, -1], [-2, 4]]
+res2 = k_closest(pts2, 2)
+assert sorted(res2) == sorted([[3, 3], [-2, 4]])
 
 
 # -------------------------------------------------------------
-# Test Problem 4: Task Scheduler
+# Test 3: Top K Frequent Words
+# -------------------------------------------------------------
+w1 = ["i", "love", "leetcode", "i", "love", "coding"]
+assert top_k_frequent_words(w1, 2) == ["i", "love"]
+
+w2 = ["the", "day", "is", "sunny", "the", "the", "the", "sunny", "is", "is"]
+assert top_k_frequent_words(w2, 4) == ["the", "is", "sunny", "day"]
+
+
+# -------------------------------------------------------------
+# Test 4: Sort Characters By Frequency
+# -------------------------------------------------------------
+assert frequency_sort("tree") in ["eert", "eetr"]
+assert frequency_sort("cccaaa") in ["cccaaa", "aaaccc"]
+assert frequency_sort("Aabb") in ["bbAa", "bbaA"]
+
+
+# -------------------------------------------------------------
+# Test 5: Task Scheduler
 # -------------------------------------------------------------
 assert least_interval(["A", "A", "A", "B", "B", "B"], 2) == 8
 assert least_interval(["A", "A", "A", "B", "B", "B"], 0) == 6
-assert least_interval(["A", "B", "C", "D"], 2) == 4
 
 
 # -------------------------------------------------------------
-# Test Problem 5: Trie Operations
+# Test 6: Longest Word in Dictionary
 # -------------------------------------------------------------
-trie = Trie()
-trie.insert("apple")
-assert trie.search("apple") is True
-assert trie.search("app") is False
-assert trie.starts_with("app") is True
-trie.insert("app")
-assert trie.search("app") is True
+words1 = ["w", "wo", "wor", "worl", "world"]
+assert longest_word_in_dict(words1) == "world"
+
+words2 = ["a", "banana", "app", "appl", "ap", "apply", "apple"]
+assert longest_word_in_dict(words2) == "apple"
 
 
 # -------------------------------------------------------------
-# Test Problem 6: WordDictionary Wildcards
+# Test 7: Search Suggestions System
 # -------------------------------------------------------------
-wd = WordDictionary()
-wd.add_word("bad")
-wd.add_word("dad")
-wd.add_word("mad")
-assert wd.search("pad") is False
-assert wd.search("bad") is True
-assert wd.search(".ad") is True
-assert wd.search("b..") is True
-assert wd.search("....") is False
+prods = ["mobile", "mouse", "moneypot", "monitor", "mousepad"]
+sugs = suggested_products(prods, "mouse")
+assert sugs[0] == ["mobile", "moneypot", "monitor"]
+assert sugs[1] == ["mobile", "moneypot", "monitor"]
+assert sugs[2] == ["mouse", "mousepad"]
+assert sugs[3] == ["mouse", "mousepad"]
+assert sugs[4] == ["mouse", "mousepad"]
 
 
 # -------------------------------------------------------------
-# Test Problem 7: Replace Words
+# Test 8: Merge K Sorted Arrays
 # -------------------------------------------------------------
-roots = ["cat", "bat", "rat"]
-sent = "the cattle was rattled by the battery"
-assert replace_words(roots, sent) == "the cat was rat by the bat"
+k_arrs = [[1, 4, 5], [1, 3, 4], [2, 6]]
+assert merge_k_arrays(k_arrs) == [1, 1, 2, 3, 4, 4, 5, 6]
+assert merge_k_arrays([[], [1]]) == [1]
+assert merge_k_arrays([]) == []
 
-print("All Week 12 Practice problems passed successfully!")
+print("All Week 12 Heap and Trie practice problems passed successfully!")
 ```
 
 ---
 
 ## Key Takeaways
 
-- **Heaps for Extreme Values:** A Min-Heap of size $K$ filters the $K$ largest elements in $O(N \log K)$ time.
-- **Multiway Merging:** Merges $K$ streams simultaneously in $O(N \log K)$ using tuple indexing to prevent comparison collisions.
-- **Two Heaps for Medians:** Balances a lower Max-Heap with an upper Min-Heap for $O(1)$ dynamic median inspection.
-- **Trie Efficiency:** Performs exact match and prefix queries in $O(L)$ time independent of dictionary size.
-- **Wildcard Matching:** Solved via recursive backtracking across all matching child branches on dot `.` wildcards.
-- In **Week 13 (Graphs)**, we advance from hierarchical trees to general interconnected networks, implementing **BFS**, **DFS**, **Topological Sort**, **Union-Find**, and **Dijkstra's Algorithm**.
+- **Heap Simulation:** Use negation (`-x`) with Python's min-heap `heapq` for max-heap behaviors.
+- **Top-K Bounded Heaps:** Min-heaps of size $K$ keep the largest elements, while max-heaps of size $K$ keep the smallest elements.
+- **Cooldown Coordination:** Combine a max-heap with a FIFO waiting queue for interval-delayed scheduling.
+- **Trie Search Suggestions:** Lexicographically sorted prefix matches enable fast typing-ahead in search interfaces.
+- In **Week 13 (Graphs)**, we generalize tree structures to arbitrary non-linear networks with cycles, directed edges, and shortest-path algorithms.

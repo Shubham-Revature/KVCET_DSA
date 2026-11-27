@@ -17,7 +17,7 @@ By the end of this topic, you will be able to:
 
 ## Overview
 
-In [03-breadth-first-search.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W13-graphs/03-breadth-first-search.md), we proved that Breadth-First Search (BFS) computes the shortest path in unweighted graphs where every edge has a uniform cost of $1$.
+In [03-breadth-first-search.md](03-breadth-first-search.md), we proved that Breadth-First Search (BFS) computes the shortest path in unweighted graphs where every edge has a uniform cost of $1$.
 
 In real-world networks, however, connections are rarely uniform:
 - In Google Maps or road networks, highways have high speed limits, while mountain roads have physical delays. A route containing 3 short highway segments may take 20 minutes, while a direct single-edge route over a mountain might take 3 hours!
@@ -25,7 +25,7 @@ In real-world networks, however, connections are rarely uniform:
 
 A path with fewer edges is not necessarily shorter when edges have **weights**.
 
-Published in 1959 by Edsger W. Dijkstra, **Dijkstra's Algorithm** solves the Single-Source Shortest Path (SSSP) problem on weighted graphs with non-negative edge weights. By combining graph traversals with our **Min-Heap Priority Queue** from [Week 12](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W12-heaps-tries/02-priority-queues.md), Dijkstra's algorithm greedily expands the shortest distance frontier in optimal $O((V + E) \log V)$ time.
+Published in 1959 by Edsger W. Dijkstra, **Dijkstra's Algorithm** solves the Single-Source Shortest Path (SSSP) problem on weighted graphs with non-negative edge weights. By combining graph traversals with our **Min-Heap Priority Queue** from [Week 12](../W12-heaps-tries/02-priority-queues.md), Dijkstra's algorithm greedily expands the shortest distance frontier in optimal $O((V + E) \log V)$ time.
 
 ---
 
@@ -164,7 +164,7 @@ This assumption holds **if and only if all edge weights are non-negative ($w \ge
 
 ### The Negative Weight Counterexample
 
-Consider the directed graph below with negative edge weight:
+Consider the directed graph below with a negative edge weight:
 
 ```text
                ( 2 )
@@ -180,13 +180,17 @@ Consider the directed graph below with negative edge weight:
    - $\text{dist}[A] = 2$ (via direct edge $S \to A$)
    - $\text{dist}[B] = 5$ (via direct edge $S \to B$)
 3. Next, Dijkstra pops the minimum: **Vertex $A$ with distance 2**.
-   - **Dijkstra finalizes $A$ at distance 2.**
-4. Next, Dijkstra pops Vertex $B$ with distance 5.
-   - It relaxes edge $B \to A$: $\text{dist}[B] + (-4) = 5 - 4 = \mathbf{1}$!
-   - Candidate distance $1 < 2$!
-   - Because Dijkstra already finalized $A$, it will either produce an incorrect answer ($\text{dist}[A] = 2$), or enter an infinite loop if negative cycles exist!
+4. In the **textbook version of Dijkstra's algorithm**, popped nodes are permanently marked in a `visited` set and never reopened:
+   - $A$ is finalized at $\text{dist}[A] = 2$.
+5. Next, Vertex $B$ is popped with distance 5.
+   - It relaxes edge $B \to A$: $\text{dist}[B] + (-4) = 5 - 4 = \mathbf{1}$.
+   - Because the textbook algorithm already finalized $A$, it ignores this shorter path, returning the incorrect distance $\text{dist}[A] = 2$.
 
-**Rule:** If a graph contains negative edge weights, **Dijkstra's algorithm cannot be used**. You must use the **Bellman-Ford Algorithm** ($O(V \times E)$).
+If an implementation instead allows re-relaxing finalized nodes (re-pushing them to the heap whenever a smaller distance is found), it will correct $A$ to 1 in this small DAG. However, this breaks the $O((V + E) \log V)$ time guarantee:
+- On worst-case graphs with negative edges, re-pushing can trigger exponential re-relaxations ($O(2^V)$).
+- If the graph contains a **negative weight cycle** (a cycle whose sum of weights is negative), re-relaxations continue infinitely, crashing the program in an infinite loop!
+
+**Rule:** If a graph contains negative edge weights, **Dijkstra's algorithm cannot be used**. You must use the **Bellman-Ford Algorithm** ($O(V \times E)$), which handles negative edges and detects negative cycles.
 
 ---
 
@@ -332,7 +336,7 @@ print("All Dijkstra Shortest Path algorithms and assertions verified successfull
 ### 1. Forgetting the Stale Entry Check (`curr_dist > dist[u]`)
 Because Python's standard `heapq` does not support an explicit `decrease_key` operation, when a shorter path to a vertex is discovered, we simply push a new tuple `(new_dist, v)` into the heap. The older, longer distance remains inside the heap.
 ```python
-# CRITICAL CHECK:
+# Stale entry check:
 if curr_dist > dist[u]:
     continue  # Discard outdated entry!
 ```
@@ -349,4 +353,4 @@ Dijkstra finds the path with the **minimum total weight sum**, not the minimum n
 - Operates via **Edge Relaxation**: $d[v] = \min(d[v], d[u] + w(u, v))$.
 - Using an Adjacency List and Min-Heap (`heapq`), Dijkstra runs in optimal **$O((V + E) \log V)$ time**.
 - **Fails on negative edge weights** due to its greedy finalization invariant (which requires Bellman-Ford).
-- In [08-graphs-practice.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W13-graphs/08-graphs-practice.md), we synthesize **BFS**, **DFS**, **Topological Sort**, **Union-Find**, and **Dijkstra** across a curated lab practice set.
+- In [08-graphs-practice.md](08-graphs-practice.md), we synthesize **BFS**, **DFS**, **Topological Sort**, **Union-Find**, and **Dijkstra** across a curated lab practice set.

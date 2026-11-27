@@ -11,14 +11,15 @@ By the end of this topic, you will be able to:
 - Prove that BFS computes the **Shortest Path (minimum edge count)** in unweighted graphs from a source vertex to all reachable vertices.
 - Reconstruct the optimal shortest path sequence between two vertices using a `parent` predecessor dictionary.
 - Enumerate all **Connected Components** in an arbitrary undirected graph using outer-loop component scanning.
-- Implement **Bipartite Graph Verification (2-Coloring)** using BFS and detect odd-length cycles.
+- Model 2D grids as implicit graphs with 4-directional neighbors, boundary checks, and visited marking.
+- Implement **Bipartite Graph Verification (2-Coloring)** using BFS (Optional).
 - Analyze the asymptotic time ($O(V + E)$) and space ($O(V)$) complexity of BFS on adjacency lists versus adjacency matrices.
 
 ---
 
 ## Overview
 
-In [Week 11 (Trees)](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W11-trees-bst/03-traversals.md), we implemented Level-Order Traversal on binary trees. Because a tree is acyclic and each child has only one parent, we never had to worry about visiting the same node twice.
+In [Week 11 (Trees)](../W11-trees-bst/03-traversals.md), we implemented Level-Order Traversal on binary trees. Because a tree is acyclic and each child has only one parent, we never had to worry about visiting the same node twice.
 
 In general graphs, however, **cycles and multiple paths are common**. If vertex $A$ connects to $B$, and $B$ connects back to $A$, a naive queue will bounce endlessly between $A$ and $B$, crashing the program in an infinite loop.
 
@@ -216,7 +217,63 @@ def find_connected_components(adj, all_vertices):
 
 ---
 
-## 5. Bipartite Graph Verification (2-Coloring)
+## 5. Grid as an Implicit Graph
+
+Many practical graph problems are presented not as explicit adjacency lists, but as **2D grids or matrices** (e.g., mazes, terrain maps, image pixels).
+
+A 2D grid of size $R \times C$ can be modeled directly as an unweighted graph:
+1. **Vertices:** Each cell coordinate $(r, c)$ is a vertex. The graph has $|V| = R \times C$ vertices.
+2. **Edges:** Traversal moves between adjacent cells. In standard 4-directional movement:
+   $$\text{Directions} = [(-1, 0), (1, 0), (0, -1), (0, 1)] \quad (\text{Up, Down, Left, Right})$$
+3. **Boundary Check (Guard):** A neighbor $(nr, nc) = (r + dr, c + dc)$ is valid if:
+   $$0 \le nr < R \quad \text{and} \quad 0 \le nc < C$$
+4. **Marking Visited:** Cells can be marked as visited using:
+   - A `visited = set()` of coordinate tuples `(r, c)`.
+   - An auxiliary $R \times C$ boolean matrix.
+   - In-place mutation (e.g., changing `'1'` to `'0'` if modifying the input is permitted).
+
+### Grid Shortest Path Example (BFS)
+
+```python
+def bfs_grid_shortest_path(grid, start, target):
+    """
+    Finds shortest step count from start (r, c) to target (r, c) in a grid.
+    0 represents open path, 1 represents obstacle.
+    Returns minimum steps, or -1 if unreachable.
+    Time Complexity: O(R * C)
+    Auxiliary Space: O(R * C)
+    """
+    R, C = len(grid), len(grid[0])
+    sr, sc = start
+    tr, tc = target
+
+    if grid[sr][sc] == 1 or grid[tr][tc] == 1:
+        return -1
+    if start == target:
+        return 0
+
+    queue = deque([(sr, sc, 0)])  # (row, col, distance)
+    visited = {(sr, sc)}
+    directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
+    while queue:
+        r, c, dist = queue.popleft()
+        if (r, c) == (tr, tc):
+            return dist
+
+        for dr, dc in directions:
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < R and 0 <= nc < C:
+                if grid[nr][nc] == 0 and (nr, nc) not in visited:
+                    visited.add((nr, nc))
+                    queue.append((nr, nc, dist + 1))
+
+    return -1
+```
+
+---
+
+## 6. Bipartite Graph Verification (2-Coloring) (Optional)
 
 A graph is **Bipartite** if its vertices can be partitioned into two sets $U$ and $V$ such that **every edge connects a vertex in $U$ to a vertex in $V$**. In other words, no two adjacent vertices belong to the same set.
 
@@ -275,7 +332,7 @@ def is_bipartite(adj, all_vertices):
 
 ---
 
-## 6. Comprehensive Verification and Edge Cases
+## 7. Comprehensive Verification and Edge Cases
 
 ```python
 from collections import defaultdict, deque
@@ -366,27 +423,47 @@ mixed = {
 }
 assert is_bipartite(mixed, [0, 1, 2, 3, 4]) is False
 
+
+# -------------------------------------------------------------
+# Test 5: Grid BFS Shortest Path
+# -------------------------------------------------------------
+maze = [
+    [0, 0, 0],
+    [1, 1, 0],
+    [0, 0, 0]
+]
+# Start at (0, 0), target at (2, 0). Path goes around obstacle: (0,0)->(0,1)->(0,2)->(1,2)->(2,2)->(2,1)->(2,0) = 6 steps
+assert bfs_grid_shortest_path(maze, (0, 0), (2, 0)) == 6
+assert bfs_grid_shortest_path(maze, (0, 0), (0, 0)) == 0
+
+blocked_maze = [
+    [0, 1],
+    [1, 0]
+]
+assert bfs_grid_shortest_path(blocked_maze, (0, 0), (1, 1)) == -1
+
 print("All Breadth-First Search algorithms and assertions verified successfully!")
 ```
 
 ---
 
-## 7. Common Pitfalls and Clarifications
+## 8. Common Pitfalls and Clarifications
 
-### 1. Marking Visited on Pop vs. on Push (Critical Bug)
-The most common performance bug in graph BFS is marking a vertex as visited **when it is popped from the queue** rather than **when it is pushed into the queue**:
+### 1. Marking Visited on Pop vs. on Push
+A common performance mistake in graph BFS is marking a vertex as visited **when it is popped from the queue** rather than **when it is pushed into the queue**:
 
 ```python
-# SEVERE BUG: Marking visited upon pop
+# Common Bug: Marking visited upon pop
 while queue:
     u = queue.popleft()
-    visited.add(u)  # TOO LATE!
+    visited.add(u)  # Too late!
     for v in adj[u]:
         if v not in visited:
             queue.append(v)
 ```
 
-**Why this is dangerous:** If vertex $v$ has 100 neighbors all adjacent to $u_1, u_2, \dots, u_{100}$, before $v$ is ever popped, every single neighbor will see that $v$ is not in `visited` and push $v$ into the queue. Vertex $v$ will be duplicated 100 times in the queue, leading to **exponential memory blowup and $O(2^V)$ work**!
+**Why this is problematic:** If a vertex $v$ has multiple incoming edges from neighbors that are currently queued, each neighbor inspects `visited`, finds $v$ absent, and appends another copy of $v$ to the queue. While total duplicates across the traversal are bounded by the number of edges $O(E)$ rather than exponential growth, it results in up to $O(E)$ redundant queue pushes, popping operations, and extra memory overhead.
+
 **Rule:** Always add a vertex to `visited` **immediately before appending it to the queue**.
 
 ### 2. Using Python `list.pop(0)` Instead of `deque.popleft()`
@@ -401,4 +478,4 @@ As established in Week 3 and Week 6, calling `pop(0)` on a standard Python list 
 - Always add vertices to the `visited` set **upon pushing into the queue**, not upon popping.
 - BFS guarantees finding the **Shortest Path** in unweighted graphs in strictly **$O(V + E)$ time**.
 - An unweighted graph is **Bipartite** if and only if it contains **no odd-length cycles**, verifiable via BFS 2-coloring.
-- In [04-depth-first-search.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W13-graphs/04-depth-first-search.md), we shift from breadth to depth, implementing **Depth-First Search (DFS)**, cycle detection across directed graphs, and recursive path exploration.
+- In [04-depth-first-search.md](04-depth-first-search.md), we shift from breadth to depth, implementing **Depth-First Search (DFS)**, cycle detection across directed graphs, and recursive path exploration.

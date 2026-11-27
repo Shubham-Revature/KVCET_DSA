@@ -8,7 +8,7 @@ By the end of this topic, you will be able to:
 
 - Build an **Autocomplete (Type-Ahead)** search suggestion engine using Trie prefix traversal and Depth-First Search.
 - Solve the **Longest Common Prefix (LCP)** problem using single-child Trie branch traversal.
-- Implement a **Wildcard Word Dictionary** supporting the dot `.` wildcard character using recursive backtracking.
+- (Optional) Implement a **Wildcard Word Dictionary** supporting the dot `.` wildcard character using recursive backtracking.
 - Implement **Root Word Replacement** to standardize derivative words into their shortest dictionary prefixes.
 - Analyze the memory trade-offs of Standard Tries versus **Compressed Tries (Radix Trees / Patricia Tries)**.
 
@@ -16,7 +16,7 @@ By the end of this topic, you will be able to:
 
 ## Overview
 
-In [04-tries.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W12-heaps-tries/04-tries.md), we established the foundational mechanics of the Trie data structure: $O(L)$ insertion, search, and prefix matching.
+In [04-tries.md](04-tries.md), we established the foundational mechanics of the Trie data structure: $O(L)$ insertion, search, and prefix matching.
 
 In production engineering, Tries are rarely used merely as basic sets. Their true industrial value lies in powering high-throughput string operations that are computationally prohibitive with Hash Tables or Binary Search Trees:
 - **Search Engines & Mobile Keyboards:** Predicting word completions in real-time as users type.
@@ -171,7 +171,7 @@ def longest_common_prefix(words: list) -> str:
 
 ---
 
-## 3. Application 3: Wildcard Pattern Matching
+## 3. (Optional) Application 3: Wildcard Pattern Matching
 
 Design a data structure that supports adding words and searching for words where the dot character `.` can match **any arbitrary single letter**:
 
@@ -301,7 +301,7 @@ def replace_words(dictionary: list, sentence: str) -> str:
 
 ## 5. Memory Optimization: Compressed Tries (Radix Trees)
 
-While standard Tries provide unmatched $O(L)$ query speeds, they suffer from **node fragmentation**: words with long unshared suffixes allocate a chain of nodes where each node has only one child:
+While standard Tries provide $O(L)$ query speeds, they suffer from **node fragmentation**: words with long unshared suffixes allocate a chain of nodes where each node has only one child:
 
 ```text
 Standard Trie for ["international", "internet"]:
@@ -418,7 +418,7 @@ In `autocomplete`, when doing DFS on the prefix subtree, the `path_chars` accumu
 ```python
 path_chars.append(ch)
 dfs(node.children[ch], path_chars)
-path_chars.pop()  # CRITICAL: Backtrack to explore sibling branches correctly!
+path_chars.pop()  # Backtrack to explore sibling branches correctly
 ```
 
 ### 2. Failing to Stop at `is_end_of_word` in LCP
@@ -439,4 +439,4 @@ While searching for a specific string in a Trie takes $O(L)$ time, a query compo
 - **Wildcard Search:** Resolves `.` by branching into all existing children via recursive backtracking.
 - **Root Replacement:** Standardizes text by identifying the earliest `is_end_of_word` along each word's Trie path.
 - **Radix Trees:** Compress non-branching single-child paths into multi-character edges, reducing memory footprint to $O(N)$ internal nodes.
-- In [06-heaps-tries-practice.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W12-heaps-tries/06-heaps-tries-practice.md), we synthesize both **Heaps** and **Tries** across a curated lab practice set of classic platform challenges.
+- In [06-heaps-tries-practice.md](06-heaps-tries-practice.md), we synthesize both **Heaps** and **Tries** across a curated lab practice set of classic platform challenges.

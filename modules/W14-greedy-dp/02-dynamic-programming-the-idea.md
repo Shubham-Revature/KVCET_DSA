@@ -10,7 +10,7 @@ By the end of this topic, you will be able to:
 - Identify the two mandatory mathematical prerequisites for dynamic programming: **Overlapping Subproblems** and **Optimal Substructure**.
 - Analyze the naive recursive call tree disaster in problems like Fibonacci, proving how time complexity explodes to $O(2^N)$ through redundant recomputations.
 - Conceptualize a dynamic programming problem as a **Directed Acyclic Graph (DAG)** of states where shared subproblem nodes are computed exactly once.
-- Apply the universal 4-step framework for solving any dynamic programming problem: State Definition, Recurrence Relation, Base Cases, and Computation Order.
+- Apply a 4-step framework for solving dynamic programming problems: State Definition, Recurrence Relation, Base Cases, and Computation Order.
 - Trace and implement the foundational **Climbing Stairs** problem using state transitions, proving correctness with rigorous assertions.
 
 ---
@@ -43,9 +43,9 @@ This file establishes the foundational mental model, mathematical criteria, and 
 
 ---
 
-## 1. The Curse of Redundancy: The Naive Fibonacci Disaster
+## 1. Redundant Computation in Naive Recursion
 
-To see why dynamic programming exists, consider the canonical definition of the Fibonacci sequence:
+In [Week 7 (Recursion Patterns)](../W07-recursion-backtracking/02-recursion-patterns.md) and [Memoisation](../W07-recursion-backtracking/03-memoisation.md), we saw how direct mathematical recursion can repeat identical subproblems. Consider the classic recurrence for the Fibonacci sequence:
 $$F(0) = 0, \quad F(1) = 1$$
 $$F(n) = F(n - 1) + F(n - 2) \quad \text{for } n \ge 2$$
 
@@ -60,9 +60,9 @@ def fib_naive(n: int) -> int:
     return fib_naive(n - 1) + fib_naive(n - 2)
 ```
 
-### The Explosive Call Tree
+### Call Tree and Repeated Subproblems
 
-When executing `fib_naive(5)`, observe the resulting tree of recursive invocations:
+As explored in Week 7, executing `fib_naive(5)` generates a binary call tree with substantial overlapping work:
 
 ```text
                              fib(5)
@@ -76,34 +76,29 @@ When executing `fib_naive(5)`, observe the resulting tree of recursive invocatio
 fib(1) fib(0)
 ```
 
-Notice the staggering amount of redundant work:
+Notice the repeated evaluations:
 - `fib(3)` is computed independently **2 times**.
 - `fib(2)` is computed independently **3 times**.
-- `fib(1)` is evaluated as a base case **5 times**.
-- `fib(0)` is evaluated as a base case **3 times**.
+- Base cases `fib(1)` and `fib(0)` are re-evaluated multiple times.
 
-As $N$ grows, the call tree branches out with a branching factor of 2. The recurrence for the time complexity is:
-$$T(N) = T(N - 1) + T(N - 2) + O(1)$$
+Because the branching factor is 2, the number of calls grows exponentially as $O(1.618^N) \approx O(2^N)$.
 
-This recurrence is bounded tightly by the golden ratio $\phi \approx 1.618$:
-$$T(N) = \Theta\left(\left(\frac{1 + \sqrt{5}}{2}\right)^N\right) \approx \Theta(1.618^N) = O(2^N)$$
+### Growth of Redundant Calls
 
-### The Growth of Computational Waste
-
-| $N$ | Total Recursive Calls in Naive Fibonacci | Time on a Modern CPU |
+| $N$ | Total Recursive Calls in Naive Fibonacci | Time on a Typical CPU |
 |---|---|---|
-| $10$ | $177$ | $< 1$ microsecond |
+| $10$ | $177$ | $\approx 20$ microseconds |
 | $20$ | $21,891$ | $\approx 2$ milliseconds |
 | $30$ | $2,692,537$ | $\approx 0.3$ seconds |
 | $40$ | $331,160,281$ | $\approx 35$ seconds |
 | $50$ | $40,730,022,147$ | $\approx 1.2$ hours |
 | $60$ | $\approx 5 \times 10^{12}$ | $\approx 5.8$ days |
-| $100$ | $\approx 1.14 \times 10^{21}$ | $\approx 36,000$ years |
+| $100$ | $\approx 1.14 \times 10^{21}$ | $\approx 3.6$ million years |
 
-Yet, how many **distinct** questions did we actually need to answer to find $F(50)$?
-Only $51$ questions: $F(0), F(1), F(2), \dots, F(50)$!
+Yet, how many **distinct** subproblem questions exist to compute $F(50)$?
+Only $51$ distinct states: $F(0), F(1), F(2), \dots, F(50)$.
 
-Evaluating 51 unique questions generated over 40 billion redundant function calls. Dynamic programming eliminates this redundancy completely by ensuring that each distinct subproblem is evaluated **once and only once**.
+Evaluating 51 unique states caused billions of redundant calls. Dynamic Programming solves this by ensuring that every distinct subproblem state is evaluated **at most once**.
 
 ---
 
@@ -439,4 +434,4 @@ The following matrix synthesizes the structural and conceptual differences acros
 - Every DP problem forms a **Directed Acyclic Graph (DAG)** of states where edges represent transition dependencies.
 - Applying DP requires 4 structured steps: State Definition, Recurrence Relation, Base Cases, and Computation Order.
 
-In the next topic, [03-memoisation-top-down.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W14-greedy-dp/03-memoisation-top-down.md), we explore the **Top-Down (Memoization)** approach, analyzing how recursive structures maintain readability while caching results using hash tables, arrays, and Python's `@functools.lru_cache`.
+In the next topic, [03-memoisation-top-down.md](03-memoisation-top-down.md), we explore the **Top-Down (Memoization)** approach, analyzing how recursive structures maintain readability while caching results using hash tables, arrays, and Python's `@functools.lru_cache`.

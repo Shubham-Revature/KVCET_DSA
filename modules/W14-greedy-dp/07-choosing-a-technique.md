@@ -1,4 +1,6 @@
-# Choosing the Right Algorithmic Technique: The Master Decision Framework
+# Choosing the Right Algorithmic Technique: A Decision Framework
+
+*Note: This synthesis topic corresponds to [Week 15: Choose & Justify Structures and Algorithms](../W15-choose-justify/01-choosing-a-technique.md).*
 
 ---
 
@@ -8,7 +10,7 @@ By the end of this topic, you will be able to:
 
 - Synthesize the core algorithmic paradigms mastered throughout the course: **Greedy, Dynamic Programming, Divide-and-Conquer, Backtracking, and Two-Pointers/Sliding Window**.
 - Apply the **Constraint-Based Deduction Strategy**: reverse-engineering the intended algorithm family directly from input size limits ($N$).
-- Navigate the **Master Decision Tree** to systematically diagnose and categorize unseen algorithmic problems.
+- Navigate the **Decision Tree** to systematically diagnose and categorize unseen algorithmic problems.
 - Distinguish subtle boundary problems where greedy heuristics fail and dynamic programming is required (e.g., Fractional vs. 0/1 Knapsack, Canonical vs. Arbitrary Coins, Unweighted vs. Weighted Interval Scheduling).
 - Make informed architectural trade-offs between Top-Down Memoization and Bottom-Up Tabulation in production systems.
 - Validate classification logic and algorithmic implementations using complete Python test suites.
@@ -301,6 +303,6 @@ Congratulations! Across Weeks 1 to 14, you have systematically built an industri
 - **Weeks 08–10:** Divide-and-conquer, logarithmic searching, and comparison vs. non-comparison sorting.
 - **Weeks 11–12:** Hierarchical structures: Binary Trees, BSTs, Heaps, Priority Queues, and Tries.
 - **Week 13:** Graph theory: Adjacency representations, BFS, DFS, Topological Sorting, Union-Find, and Dijkstra's Shortest Path.
-- **Week 14:** Greedy optimization, Top-Down Memoization, Bottom-Up Tabulation, 1D & 2D Dynamic Programming, and the Master Decision Framework.
+- **Week 14:** Greedy optimization, Top-Down Memoization, Bottom-Up Tabulation, 1D & 2D Dynamic Programming, and algorithm decision frameworks.
 
-To solidify your mastery of Week 14, proceed to the lab practice set: [08-greedy-dp-practice.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W14-greedy-dp/08-greedy-dp-practice.md).
+To solidify your mastery of Week 14, proceed to the lab practice set: [08-greedy-dp-practice.md](08-greedy-dp-practice.md).

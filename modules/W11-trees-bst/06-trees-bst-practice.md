@@ -7,23 +7,26 @@
 By the end of this practice module, you will be able to:
 
 - Solve classic binary tree and binary search tree interview problems with optimal time and space complexity.
-- Implement **Lowest Common Ancestor (LCA)** in a BST leveraging search ordering to eliminate unnecessary subtree traversals.
-- Extract the **Kth Smallest Element in a BST** using early-stopping In-order traversal.
-- Construct level-by-level groupings via **Binary Tree Level Order Traversal** using `collections.deque`.
-- Enumerate all valid paths in **Path Sum II** using backtracking on binary trees.
-- Validate solutions with self-contained unit assertions covering edge cases (single nodes, skewed trees, and empty trees).
+- Count nodes and verify structural equivalence across binary trees.
+- Validate BST invariants and extract the **Kth Smallest Element** via early-stopping In-order traversal.
+- Find the **Lowest Common Ancestor (LCA)** in a BST leveraging order properties in $O(H)$ time.
+- Group nodes level-by-level using Breadth-First Search (`collections.deque`).
+- Construct a height-balanced BST from a sorted array using divide-and-conquer in $O(N)$ time.
+- State written time and auxiliary space complexity under every algorithmic solution.
 
 ---
 
 ## Overview
 
-This lab practice module provides tested Python implementations for seven canonical algorithmic problems across binary trees and binary search trees.
-
-These problems test the practical application of the concepts covered in topics 01 through 05:
-- Recursive divide-and-conquer decompositions.
-- Order invariants in Binary Search Trees.
-- Breadth-first level tracking with double-ended queues.
-- Tree path tracking and backtracking state accumulation.
+This lab practice module provides tested Python implementations for eight canonical platform problems on binary trees and binary search trees:
+1. **Count Nodes**
+2. **Same Tree**
+3. **Validate Binary Search Tree**
+4. **Lowest Common Ancestor of a BST**
+5. **Binary Tree Level Order Traversal**
+6. **Kth Smallest Element in a BST**
+7. **Path Sum II (Find All Root-to-Leaf Paths)**
+8. **Convert Sorted Array to Binary Search Tree**
 
 ---
 
@@ -36,12 +39,11 @@ These problems test the practical application of the concepts covered in topics 
 | **Level-Order Grouping** | Partitioning tree nodes into sublists corresponding to their exact depth level. |
 | **Path Enumeration** | Backtracking through tree branches to collect all root-to-leaf paths meeting a constraint. |
 | **Early Stopping** | Terminating a traversal immediately once the target condition or count is satisfied. |
+| **Height-Balanced BST** | A BST where left and right subtrees of every node differ in height by at most 1. |
 
 ---
 
-## Shared Data Structure: BinaryTreeNode
-
-All problems in this module use the standard binary tree node definition:
+## Shared Data Structure: TreeNode
 
 ```python
 class TreeNode:
@@ -56,66 +58,36 @@ class TreeNode:
 
 ---
 
-## Problem 1: Maximum Depth of Binary Tree
+## Problem 1: Count Nodes in Binary Tree
 
 ### Problem Statement
-Given the `root` of a binary tree, return its maximum depth. The maximum depth is the number of nodes along the longest path from the root node down to the farthest leaf node.
-
-**Examples:**
-- `root = [3, 9, 20, None, None, 15, 7]` $\to$ Output: `3`
-- `root = [1, None, 2]` $\to$ Output: `2`
-- `root = []` $\to$ Output: `0`
-
-### Algorithmic Strategy
-1. **Base Case:** If `root is None`, depth is `0`.
-2. **Recursive Step:** The depth of any node is $1 + \max(\text{depth}(\text{left}), \text{depth}(\text{right}))$.
+Given the `root` of a binary tree, return the total number of nodes in the tree.
 
 ```python
-def max_depth(root: TreeNode) -> int:
-    """
-    Computes maximum depth of a binary tree.
-    Time Complexity: O(N) - visits every node once.
-    Auxiliary Space: O(H) - call stack where H is tree height.
-    """
+def count_nodes(root: TreeNode) -> int:
+    """Computes total number of nodes in a binary tree."""
+    # O(N) time, visits each node once. O(H) space for recursion call stack.
     if root is None:
         return 0
-    return 1 + max(max_depth(root.left), max_depth(root.right))
+    return 1 + count_nodes(root.left) + count_nodes(root.right)
 ```
 
 ---
 
-## Problem 2: Invert Binary Tree
+## Problem 2: Same Tree (Equivalence Check)
 
 ### Problem Statement
-Given the `root` of a binary tree, invert the tree (create its mirror reflection), and return its root.
-
-**Examples:**
-- Input: `[4, 2, 7, 1, 3, 6, 9]`
-- Output: `[4, 7, 2, 9, 6, 3, 1]`
-
-### Algorithmic Strategy
-1. **Base Case:** If `root is None`, return `None`.
-2. **Swap:** Swap `root.left` and `root.right`.
-3. **Recurse:** Invert the left subtree and invert the right subtree.
+Given the roots of two binary trees `p` and `q`, write a function to check if they are structurally identical and have the same values.
 
 ```python
-def invert_tree(root: TreeNode) -> TreeNode:
-    """
-    Inverts a binary tree in-place.
-    Time Complexity: O(N)
-    Auxiliary Space: O(H)
-    """
-    if root is None:
-        return None
-
-    # Swap left and right children
-    root.left, root.right = root.right, root.left
-
-    # Recurse on subtrees
-    invert_tree(root.left)
-    invert_tree(root.right)
-
-    return root
+def is_same_tree(p: TreeNode, q: TreeNode) -> bool:
+    """Checks whether two binary trees are identical in structure and values."""
+    # O(N) time, visits each node pair once. O(H) space for recursion call stack.
+    if p is None and q is None:
+        return True
+    if p is None or q is None or p.val != q.val:
+        return False
+    return is_same_tree(p.left, q.left) and is_same_tree(p.right, q.right)
 ```
 
 ---
@@ -125,24 +97,10 @@ def invert_tree(root: TreeNode) -> TreeNode:
 ### Problem Statement
 Given the `root` of a binary tree, determine if it is a valid Binary Search Tree (BST).
 
-**Constraints:**
-- The left subtree of a node contains only nodes with keys **strictly less than** the node's key.
-- The right subtree of a node contains only nodes with keys **strictly greater than** the node's key.
-- Both the left and right subtrees must also be binary search trees.
-
-### Algorithmic Strategy
-Maintain a valid bounding range `(low, high)` for each node:
-- Root starts with `(-infinity, +infinity)`.
-- Left child values must be in `(low, current.val)`.
-- Right child values must be in `(current.val, high)`.
-
 ```python
 def is_valid_bst(root: TreeNode) -> bool:
-    """
-    Validates BST invariant using interval bounding.
-    Time Complexity: O(N)
-    Auxiliary Space: O(H)
-    """
+    """Validates BST invariant using interval bounding."""
+    # O(N) time, visits each node once. O(H) space for recursion stack.
     def validate(node, low, high):
         if node is None:
             return True
@@ -158,46 +116,20 @@ def is_valid_bst(root: TreeNode) -> bool:
 ## Problem 4: Lowest Common Ancestor of a BST
 
 ### Problem Statement
-Given a Binary Search Tree and two nodes $p$ and $q$, find their **Lowest Common Ancestor (LCA)**.
-According to the definition of LCA: "The lowest common ancestor is defined between two nodes $p$ and $q$ as the lowest node in $T$ that has both $p$ and $q$ as descendants (where we allow a node to be a descendant of itself)."
-
-```text
-               [ 6 ]
-             /       \
-          [ 2 ]     [ 8 ]
-         /     \   /     \
-       [ 0 ]  [ 4 ][ 7 ] [ 9 ]
-              /  \
-            [ 3 ][ 5 ]
-
-LCA of 2 and 8 is 6 (they split at 6).
-LCA of 2 and 4 is 2 (2 is an ancestor of 4).
-```
-
-### Algorithmic Strategy
-Take advantage of the **BST Invariant**:
-1. If both $p$ and $q$ are strictly smaller than `root.val`, the LCA must reside in the **left subtree**.
-2. If both $p$ and $q$ are strictly greater than `root.val`, the LCA must reside in the **right subtree**.
-3. If $p$ and $q$ split (one is smaller and one is greater, or one equals `root.val`), then `root` is their Lowest Common Ancestor!
+Given a BST and two nodes $p$ and $q$, find their Lowest Common Ancestor (LCA).
 
 ```python
 def lowest_common_ancestor(root: TreeNode, p: TreeNode, q: TreeNode) -> TreeNode:
-    """
-    Finds Lowest Common Ancestor in a BST.
-    Time Complexity: O(H) - visits at most one node per level.
-    Auxiliary Space: O(1) - iterative traversal.
-    """
+    """Finds Lowest Common Ancestor in a BST."""
+    # O(H) time, visits at most one node per level. O(1) space for iterative traversal.
     current = root
-
     while current is not None:
         if p.val < current.val and q.val < current.val:
             current = current.left
         elif p.val > current.val and q.val > current.val:
             current = current.right
         else:
-            # We found the split point!
             return current
-
     return None
 ```
 
@@ -206,16 +138,7 @@ def lowest_common_ancestor(root: TreeNode, p: TreeNode, q: TreeNode) -> TreeNode
 ## Problem 5: Binary Tree Level Order Traversal
 
 ### Problem Statement
-Given the `root` of a binary tree, return the level order traversal of its nodes' values as a list of lists (i.e., from left to right, level by level).
-
-**Example:**
-- `root = [3, 9, 20, None, None, 15, 7]`
-- Output: `[[3], [9, 20], [15, 7]]`
-
-### Algorithmic Strategy
-1. Use `collections.deque` initialized with `[root]`.
-2. In each iteration of the outer loop, record `level_size = len(queue)`.
-3. Loop exactly `level_size` times to process all nodes belonging to the current level, adding their children to the queue for the next level.
+Given the `root` of a binary tree, return the level-order traversal of its nodes' values as a list of lists.
 
 ```python
 from collections import deque
@@ -223,11 +146,8 @@ from typing import List
 
 
 def level_order(root: TreeNode) -> List[List[int]]:
-    """
-    Performs level-by-level BFS traversal.
-    Time Complexity: O(N)
-    Auxiliary Space: O(W) where W is maximum tree width.
-    """
+    """Performs level-by-level BFS traversal."""
+    # O(N) time, processes each node once. O(W) space for queue where W is maximum level width.
     if root is None:
         return []
 
@@ -237,16 +157,13 @@ def level_order(root: TreeNode) -> List[List[int]]:
     while queue:
         level_size = len(queue)
         current_level = []
-
         for _ in range(level_size):
             node = queue.popleft()
             current_level.append(node.val)
-
             if node.left is not None:
                 queue.append(node.left)
             if node.right is not None:
                 queue.append(node.right)
-
         result.append(current_level)
 
     return result
@@ -257,42 +174,29 @@ def level_order(root: TreeNode) -> List[List[int]]:
 ## Problem 6: Kth Smallest Element in a BST
 
 ### Problem Statement
-Given the `root` of a Binary Search Tree and an integer `k`, return the $k^{\text{th}}$ smallest value (1-indexed) in the tree.
-
-**Examples:**
-- `root = [3, 1, 4, None, 2], k = 1` $\to$ Output: `1`
-- `root = [5, 3, 6, 2, 4, None, None, 1], k = 3` $\to$ Output: `3`
-
-### Algorithmic Strategy
-Recall that **In-order traversal ($L \to N \to R$)** of a BST visits nodes in strictly increasing sorted order.
-Instead of traversing the entire tree, we perform an iterative In-order traversal and stop as soon as we have popped $k$ elements:
+Given the `root` of a BST and an integer `k`, return the $k^{\text{th}}$ smallest value (1-indexed) in the tree.
 
 ```python
 def kth_smallest(root: TreeNode, k: int) -> int:
-    """
-    Finds the kth smallest element in a BST using iterative in-order traversal.
-    Time Complexity: O(H + k) - stops immediately after finding k items.
-    Auxiliary Space: O(H) - explicit stack.
-    """
+    """Finds kth smallest element using early-stopping in-order traversal."""
+    # O(H + k) time, stops immediately after visiting k elements. O(H) space for explicit stack.
     stack = []
     current = root
     count = 0
 
     while current is not None or stack:
-        # Move all the way to leftmost unvisited node
         while current is not None:
             stack.append(current)
             current = current.left
 
         current = stack.pop()
         count += 1
-
         if count == k:
             return current.val
 
         current = current.right
 
-    raise ValueError("k is larger than the number of nodes in the tree")
+    raise ValueError("k exceeds the number of nodes in the BST")
 ```
 
 ---
@@ -300,23 +204,12 @@ def kth_smallest(root: TreeNode, k: int) -> int:
 ## Problem 7: Path Sum II (Find All Root-to-Leaf Paths)
 
 ### Problem Statement
-Given the `root` of a binary tree and an integer `target_sum`, return all **root-to-leaf paths** where the sum of the node values in the path equals `target_sum`. Each path must be returned as a list of node values.
-
-### Algorithmic Strategy
-We use **Backtracking with DFS**:
-1. Keep a running `current_path` list.
-2. At each node, append `node.val` to `current_path`.
-3. If the node is a **leaf** and `node.val == remaining_sum`, append a copy of `current_path[:]` to `all_paths`.
-4. Recurse down `node.left` and `node.right` with `remaining_sum - node.val`.
-5. Backtrack: pop `node.val` from `current_path` before returning to the parent.
+Given the `root` of a binary tree and an integer `target_sum`, return all root-to-leaf paths where the sum of node values equals `target_sum`.
 
 ```python
 def path_sum_all(root: TreeNode, target_sum: int) -> List[List[int]]:
-    """
-    Finds all root-to-leaf paths equaling target_sum using backtracking.
-    Time Complexity: O(N * H) - copying valid path of length H takes O(H).
-    Auxiliary Space: O(H) - recursion stack and current_path tracking.
-    """
+    """Finds all root-to-leaf paths equaling target_sum using backtracking."""
+    # O(N * H) time, copying paths of length H. O(H) space for recursion stack and path list.
     all_paths = []
 
     def backtrack(node, remaining, current_path):
@@ -324,16 +217,11 @@ def path_sum_all(root: TreeNode, target_sum: int) -> List[List[int]]:
             return
 
         current_path.append(node.val)
-
-        # Check leaf condition
         if node.left is None and node.right is None and node.val == remaining:
-            all_paths.append(list(current_path))  # Record a copy of the path
+            all_paths.append(list(current_path))
 
-        # Recurse left and right
         backtrack(node.left, remaining - node.val, current_path)
         backtrack(node.right, remaining - node.val, current_path)
-
-        # Backtrack: remove current node before returning up
         current_path.pop()
 
     backtrack(root, target_sum, [])
@@ -342,10 +230,34 @@ def path_sum_all(root: TreeNode, target_sum: int) -> List[List[int]]:
 
 ---
 
+## Problem 8: Convert Sorted Array to Balanced Binary Search Tree
+
+### Problem Statement
+Given an integer array `nums` sorted in strictly ascending order, convert it to a **height-balanced binary search tree**.
+
+```python
+def sorted_array_to_bst(nums: List[int]) -> TreeNode:
+    """Builds a height-balanced BST from a sorted array."""
+    # O(N) time, visits each element once to build node. O(log N) space for balanced recursion stack.
+    def build(left, right):
+        if left > right:
+            return None
+        mid = (left + right) // 2
+        node = TreeNode(nums[mid])
+        node.left = build(left, mid - 1)
+        node.right = build(mid + 1, right)
+        return node
+
+    return build(0, len(nums) - 1)
+```
+
+---
+
 ## Comprehensive Unit Verification
 
 ```python
 from collections import deque
+from typing import List
 
 class TreeNode:
     def __init__(self, val, left=None, right=None):
@@ -355,40 +267,30 @@ class TreeNode:
 
 
 # -------------------------------------------------------------
-# Test Problem 1: Maximum Depth
+# Test Problem 1: Count Nodes
 # -------------------------------------------------------------
-#       3
-#      / \
-#     9  20
-#        / \
-#       15  7
-tree1 = TreeNode(3, TreeNode(9), TreeNode(20, TreeNode(15), TreeNode(7)))
-assert max_depth(tree1) == 3
-assert max_depth(None) == 0
-assert max_depth(TreeNode(1)) == 1
+t1 = TreeNode(1, TreeNode(2), TreeNode(3, TreeNode(4), TreeNode(5)))
+assert count_nodes(t1) == 5
+assert count_nodes(None) == 0
+assert count_nodes(TreeNode(10)) == 1
 
 
 # -------------------------------------------------------------
-# Test Problem 2: Invert Binary Tree
+# Test Problem 2: Same Tree
 # -------------------------------------------------------------
-#       4
-#      / \
-#     2   7
-tree2 = TreeNode(4, TreeNode(2), TreeNode(7))
-inv = invert_tree(tree2)
-assert inv.val == 4
-assert inv.left.val == 7
-assert inv.right.val == 2
-assert invert_tree(None) is None
+tree_a = TreeNode(1, TreeNode(2), TreeNode(3))
+tree_b = TreeNode(1, TreeNode(2), TreeNode(3))
+tree_c = TreeNode(1, TreeNode(2), None)
+assert is_same_tree(tree_a, tree_b) is True
+assert is_same_tree(tree_a, tree_c) is False
+assert is_same_tree(None, None) is True
 
 
 # -------------------------------------------------------------
 # Test Problem 3: Validate BST
 # -------------------------------------------------------------
-# Valid BST
-valid_bst = TreeNode(5, TreeNode(1), TreeNode(4, TreeNode(3), TreeNode(6)))
-# Wait: 5 -> right 4 is invalid because 4 < 5!
-assert is_valid_bst(valid_bst) is False
+invalid_bst = TreeNode(5, TreeNode(1), TreeNode(4, TreeNode(3), TreeNode(6)))
+assert is_valid_bst(invalid_bst) is False
 
 true_bst = TreeNode(5, TreeNode(3, TreeNode(1), TreeNode(4)), TreeNode(8, TreeNode(7), TreeNode(9)))
 assert is_valid_bst(true_bst) is True
@@ -397,11 +299,6 @@ assert is_valid_bst(true_bst) is True
 # -------------------------------------------------------------
 # Test Problem 4: Lowest Common Ancestor in BST
 # -------------------------------------------------------------
-#               6
-#             /   \
-#            2     8
-#           / \   / \
-#          0   4 7   9
 n0 = TreeNode(0)
 n4 = TreeNode(4)
 n2 = TreeNode(2, n0, n4)
@@ -410,26 +307,21 @@ n9 = TreeNode(9)
 n8 = TreeNode(8, n7, n9)
 bst_root = TreeNode(6, n2, n8)
 
-# LCA of 2 and 8 is 6
 assert lowest_common_ancestor(bst_root, n2, n8).val == 6
-# LCA of 0 and 4 is 2
 assert lowest_common_ancestor(bst_root, n0, n4).val == 2
-# LCA of 7 and 9 is 8
 assert lowest_common_ancestor(bst_root, n7, n9).val == 8
 
 
 # -------------------------------------------------------------
 # Test Problem 5: Level Order Traversal
 # -------------------------------------------------------------
-assert level_order(tree1) == [[3], [9, 20], [15, 7]]
+assert level_order(t1) == [[1], [2, 3], [4, 5]]
 assert level_order(None) == []
-assert level_order(TreeNode(42)) == [[42]]
 
 
 # -------------------------------------------------------------
 # Test Problem 6: Kth Smallest Element in BST
 # -------------------------------------------------------------
-# true_bst values in-order: [1, 3, 4, 5, 7, 8, 9]
 assert kth_smallest(true_bst, 1) == 1
 assert kth_smallest(true_bst, 2) == 3
 assert kth_smallest(true_bst, 3) == 4
@@ -440,27 +332,31 @@ assert kth_smallest(true_bst, 7) == 9
 # -------------------------------------------------------------
 # Test Problem 7: Path Sum II (All Paths)
 # -------------------------------------------------------------
-#              5
-#             / \
-#            4   8
-#           /   / \
-#          11  13  4
-#         /  \    / \
-#        7    2  5   1
 root_sum = TreeNode(5)
 root_sum.left = TreeNode(4, TreeNode(11, TreeNode(7), TreeNode(2)))
 root_sum.right = TreeNode(8, TreeNode(13), TreeNode(4, TreeNode(5), TreeNode(1)))
 
-# Paths with target 22:
-# 5 -> 4 -> 11 -> 2 (sum 22)
-# 5 -> 8 -> 4 -> 5  (sum 22)
 paths_22 = path_sum_all(root_sum, 22)
 assert [5, 4, 11, 2] in paths_22
 assert [5, 8, 4, 5] in paths_22
 assert len(paths_22) == 2
 
-assert path_sum_all(root_sum, 100) == []
-assert path_sum_all(None, 0) == []
+
+# -------------------------------------------------------------
+# Test Problem 8: Sorted Array to BST
+# -------------------------------------------------------------
+nums = [-10, -3, 0, 5, 9]
+converted_bst = sorted_array_to_bst(nums)
+assert is_valid_bst(converted_bst) is True
+# In-order traversal of converted BST must equal original sorted array
+inorder_vals = []
+def get_inorder(node):
+    if node:
+        get_inorder(node.left)
+        inorder_vals.append(node.val)
+        get_inorder(node.right)
+get_inorder(converted_bst)
+assert inorder_vals == nums
 
 print("All Week 11 Tree and BST practice problems passed successfully!")
 ```
@@ -469,8 +365,8 @@ print("All Week 11 Tree and BST practice problems passed successfully!")
 
 ## Key Takeaways
 
-- **Depth & Dimension Queries:** Solved with divide-and-conquer recursion ($1 + \max(\text{left}, \text{right})$).
-- **BST Specialization:** LCA and Kth Smallest leverage the BST order invariant to eliminate unnecessary subtrees, improving runtime from $O(N)$ to $O(H)$.
-- **BFS Level Tracking:** Recording `len(queue)` at the start of each while-loop iteration cleanly segments nodes into their respective depth arrays.
-- **Path Enumeration:** Backtracking requires popping the current node after recursing down subtrees to restore the path state for adjacent branches.
+- **Tree Node Counting:** Divide-and-conquer aggregation ($1 + \text{left} + \text{right}$).
+- **Tree Equivalence:** Structural and value equivalence checked simultaneously across child pairs.
+- **BST Specialization:** LCA, Kth Smallest, and Validation leverage the order invariant to achieve $O(H)$ search and verification.
+- **Balanced Construction:** Divide-and-conquer on a sorted array picks the median element as the subtree root, ensuring $H = O(\log N)$.
 - In **Week 12 (Heaps & Tries)**, we advance from Binary Trees to array-backed Complete Binary Trees (**Heaps**) and multi-way prefix trees (**Tries**).

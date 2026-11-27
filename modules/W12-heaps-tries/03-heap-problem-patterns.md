@@ -9,14 +9,14 @@ By the end of this topic, you will be able to:
 - Implement **In-Place Heapsort** in $O(N \log N)$ time and $O(1)$ auxiliary space, evaluating its trade-offs against Merge Sort and Quick Sort.
 - Apply the **Min-Heap of Size $K$ Pattern** to find the Kth Largest Element and Top-$K$ Frequent Elements in optimal $O(N \log K)$ time.
 - Implement the **Multiway Merge Pattern** (Merge $K$ Sorted Lists) in $O(N \log K)$ time and $O(K)$ space using a priority queue.
-- Implement the **Two-Heaps Pattern** to compute running medians from an unbounded data stream in $O(\log N)$ insertion and $O(1)$ query time.
+- (Optional) Implement the **Two-Heaps Pattern** to compute running medians from an unbounded data stream in $O(\log N)$ insertion and $O(1)$ query time.
 - Distinguish when to maintain a Min-Heap versus a Max-Heap when filtering extreme values.
 
 ---
 
 ## Overview
 
-In [01-heaps.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W12-heaps-tries/01-heaps.md) and [02-priority-queues.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W12-heaps-tries/02-priority-queues.md), we analyzed binary heap mechanics and the Priority Queue ADT.
+In [01-heaps.md](01-heaps.md) and [02-priority-queues.md](02-priority-queues.md), we analyzed binary heap mechanics and the Priority Queue ADT.
 
 Beyond basic task scheduling, heaps serve as the core algorithmic engine for four classic computational patterns:
 1. **In-Place Sorting (Heapsort):** Eliminating the $O(N)$ extra memory of Merge Sort while avoiding the $O(N^2)$ worst-case of Quick Sort.
@@ -41,7 +41,7 @@ Beyond basic task scheduling, heaps serve as the core algorithmic engine for fou
 
 ## 1. In-Place Heapsort
 
-In [Week 9 (Sorting)](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W09-sorting/), we established that comparison-based sorting has a lower bound of $\Omega(N \log N)$. 
+In [Week 9 (Sorting)](../W09-sorting/01-sorting-fundamentals.md), we established that comparison-based sorting has a lower bound of $\Omega(N \log N)$. 
 - **Merge Sort** achieves guaranteed $O(N \log N)$ time, but consumes **$O(N)$ auxiliary memory**.
 - **Quick Sort** sorts in-place, but has an **$O(N^2)$ worst-case time** if pivot selection degrades.
 
@@ -130,7 +130,7 @@ def heapsort(arr):
 
 A frequent interview and system challenge is finding the **$K$ largest** (or $K$ smallest) elements from an unsorted collection of $N$ items.
 
-### The Counter-Intuitive Rule of Bounded Heaps
+### Inverting the Heap Type for Bounded Extremums
 To find the **$K$ Largest** elements, you maintain a **Min-Heap of size $K$**:
 - The root of the Min-Heap contains the **smallest of the $K$ largest elements seen so far** (the threshold).
 - When a new element arrives:
@@ -222,8 +222,8 @@ def top_k_frequent(nums, k):
 
 You are given $K$ sorted arrays or linked lists, containing a total of $N$ elements across all lists. Merge them into a single sorted output list.
 
-### Why Not Merge Pairwise?
-Merging lists two-at-a-time (like Merge Sort) requires $O(N \log K)$ comparisons, but requires allocating intermediate lists.
+### Why Not Merge Sequentially or in Pairs?
+Merging lists one after another sequentially takes $O(N \cdot K)$ time because elements in earlier lists are re-compared repeatedly. Merging in pairs round-by-round (divide-and-conquer) achieves $O(N \log K)$ time, but requires allocating intermediate lists. The min-heap approach achieves this optimal $O(N \log K)$ time while streaming results directly with only $O(K)$ auxiliary space.
 
 ### The Heap Approach: Optimal $O(N \log K)$ Time and $O(K)$ Space
 1. Maintain a min-heap of size at most $K$.
@@ -268,7 +268,7 @@ def merge_k_sorted_lists(lists):
 
 ---
 
-## 5. Pattern 4: The Two-Heaps Pattern (Continuous Running Median)
+## 5. (Optional) Pattern 4: The Two-Heaps Pattern (Continuous Running Median)
 
 The median is the middle value in an ordered integer list. If the size of the list is odd, it is the exact middle element; if even, it is the average of the two middle elements.
 
@@ -446,4 +446,4 @@ Starting at $N // 2$ skips the last parent node and silently corrupts the initia
 - **Top-$K$ Pattern:** Min-heap of size $K$ extracts extreme values in optimal $O(N \log K)$ time and $O(K)$ space.
 - **Multiway Merging:** Merges $K$ sorted streams in $O(N \log K)$ time using a min-heap bounded by $K$ elements.
 - **Two-Heaps Pattern:** Divides live streaming data into a lower max-heap and an upper min-heap, enabling $O(1)$ median lookups with $O(\log N)$ updates.
-- In [04-tries.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W12-heaps-tries/04-tries.md), we shift from comparison-based priority heaps to character-based prefix trees (**Tries**), optimizing string retrieval and autocomplete systems.
+- In [04-tries.md](04-tries.md), we shift from comparison-based priority heaps to character-based prefix trees (**Tries**), optimizing string retrieval and autocomplete systems.

@@ -7,7 +7,7 @@
 By the end of this topic, you will be able to:
 
 - Implement **Depth-First Search (DFS)** on graphs using both **recursion** (call stack) and an **explicit stack** (iterative).
-- Classify graph edges explored during DFS into **Tree Edges**, **Back Edges**, **Forward Edges**, and **Cross Edges**.
+- Classify graph edges explored during DFS into **Tree Edges**, **Back Edges**, **Forward Edges**, and **Cross Edges** (Optional).
 - Implement cycle detection in **Undirected Graphs** using the **Parent Pointer** technique.
 - Implement cycle detection in **Directed Graphs** using the **Three-Color State Machine** (`WHITE`, `GRAY`, `BLACK`) to detect back edges.
 - Enumerate simple paths between vertices using DFS **backtracking**.
@@ -17,7 +17,7 @@ By the end of this topic, you will be able to:
 
 ## Overview
 
-In [03-breadth-first-search.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W13-graphs/03-breadth-first-search.md), we explored Breadth-First Search (BFS), which expands outward radially in concentric level wavefronts.
+In [03-breadth-first-search.md](03-breadth-first-search.md), we explored Breadth-First Search (BFS), which expands outward radially in concentric level wavefronts.
 
 In contrast, **Depth-First Search (DFS)** prioritizes going as deep as possible down a single branch before backtracking. Starting at a source vertex, DFS selects an unvisited neighbor and pursues that path until it reaches a dead end (a vertex with no unvisited neighbors). It then backtracks to the most recent branching point and explores alternative branches.
 
@@ -97,7 +97,7 @@ def dfs_iterative(adj, start_vertex):
 
 ---
 
-## 2. Edge Classification in DFS Trees
+## 2. Edge Classification in DFS Trees (Optional)
 
 When DFS runs on a graph, the edges traversed to discover new vertices form a spanning tree called the **DFS Tree** (or DFS Forest if disconnected).
 
@@ -392,4 +392,4 @@ In pathfinding problems that require finding *all* paths, forgetting to remove t
 - **Undirected Cycle Detection:** Solved using DFS with a **Parent Pointer** (`visited and v != parent`).
 - **Directed Cycle Detection:** Solved using the **Three-Color Algorithm** (`WHITE = unvisited`, `GRAY = active in call stack`, `BLACK = finished`). A directed cycle exists if an edge points to a `GRAY` vertex.
 - **Path Enumeration:** Leverages DFS with **backtracking** (`visited.add()` on entry, `visited.remove()` on exit).
-- In [05-topological-sort.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W13-graphs/05-topological-sort.md), we use these directed acyclic graph (DAG) properties to implement **Topological Sorting** (Kahn's BFS algorithm and DFS Post-order reversal).
+- In [05-topological-sort.md](05-topological-sort.md), we use these directed acyclic graph (DAG) properties to implement **Topological Sorting** (Kahn's BFS algorithm and DFS Post-order reversal).

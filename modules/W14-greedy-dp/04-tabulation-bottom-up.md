@@ -17,7 +17,7 @@ By the end of this topic, you will be able to:
 
 ## Overview
 
-While [Top-Down Dynamic Programming (File 03)](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W14-greedy-dp/03-memoisation-top-down.md) starts with the final problem and recursively decomposes it into smaller parts, **Bottom-Up Dynamic Programming** flips this perspective entirely.
+While [Top-Down Dynamic Programming (File 03)](03-memoisation-top-down.md) starts with the final problem and recursively decomposes it into smaller parts, **Bottom-Up Dynamic Programming** flips this perspective entirely.
 
 In the bottom-up paradigm, also known as **Tabulation**:
 1. We start at the absolute foundation: the **base cases** (e.g., $dp[0], dp[1]$).
@@ -354,4 +354,4 @@ if __name__ == "__main__":
 - It eliminates the recursive call stack, eliminating `RecursionError` and providing superior CPU cache locality.
 - **State Space Optimization** compresses $O(N)$ tables to $O(1)$ scalar variables when a state transition depends only on a bounded historical window.
 
-In the next topic, [05-classic-1d-dp.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W14-greedy-dp/05-classic-1d-dp.md), we explore the core patterns of **Classic 1D Dynamic Programming**, tackling **House Robber II (Circular)**, **Coin Change (Fewest Coins)**, **Longest Increasing Subsequence (LIS)**, and **Word Break**.
+In the next topic, [05-classic-1d-dp.md](05-classic-1d-dp.md), we explore the core patterns of **Classic 1D Dynamic Programming**, tackling **House Robber II (Circular)**, **Coin Change (Fewest Coins)**, **Longest Increasing Subsequence (LIS)**, and **Word Break**.

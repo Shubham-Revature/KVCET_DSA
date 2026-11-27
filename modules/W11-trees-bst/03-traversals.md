@@ -38,7 +38,7 @@ Tree traversals fall into two major paradigms:
 | **Post-order Traversal** | DFS ordering: Traverse **Left Subtree**, traverse **Right Subtree**, then process **Current Node** ($L \to R \to N$). |
 | **Level-Order Traversal (BFS)** | Traversal that visits nodes horizontally, level-by-level from top to bottom and left to right. |
 | **Call Stack** | Internal interpreter stack used by recursion; limited to ~1,000 frames by default in CPython. |
-| **Explicit Stack** | A heap-allocated Python list used to implement iterative DFS without recursion depth limits. |
+| **Explicit Stack** | An explicit stack (a list) used to implement iterative DFS without recursion depth limits. |
 
 ---
 
@@ -191,7 +191,7 @@ As established in Week 2 and Week 7, CPython enforces a default recursion limit 
 RecursionError: maximum recursion depth exceeded in comparison
 ```
 
-To build production-grade systems capable of processing trees of arbitrary depth, we convert recursive DFS to **iterative DFS using an explicit heap-allocated stack**.
+To process trees of arbitrary depth without hitting recursion limits, we convert recursive DFS to **iterative DFS using an explicit stack (a list)**.
 
 ### 1. Iterative Pre-order Traversal
 To process $N \to L \to R$, we push the root to a stack. In each step:
@@ -265,7 +265,7 @@ def inorder_iterative(root):
 ### 3. Iterative Post-order Traversal
 Post-order ($L \to R \to N$) is the most challenging iterative traversal because a node must only be processed *after* returning from both its left and right subtrees.
 
-An elegant implementation utilizes the mathematical symmetry with Pre-order:
+One clean implementation utilizes the mathematical symmetry with Pre-order:
 - Standard Pre-order visits: $\text{Node} \to \text{Left} \to \text{Right}$.
 - If we alter Pre-order to visit $\text{Node} \to \text{Right} \to \text{Left}$, reversing the resulting list yields:
   $$\text{Reverse}(\text{Node} \to \text{Right} \to \text{Left}) = \text{Left} \to \text{Right} \to \text{Node} \quad (\text{Exact Post-order!})$$
@@ -496,4 +496,4 @@ In-order traversal produces sorted output **if and only if** the tree satisfies 
 - **In-order ($L \to N \to R$):** Yields sorted order on Binary Search Trees.
 - **Post-order ($L \to R \to N$):** Processes children before parent; ideal for bottom-up aggregations and memory cleanup.
 - **Level-order (BFS):** Processes nodes level-by-level; ideal for breadth exploration and finding shortest paths in unweighted trees.
-- In [04-core-tree-computations.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W11-trees-bst/04-core-tree-computations.md), we apply these traversal techniques to compute structural properties: maximum depth, tree diameter, subtree sums, and tree symmetry.
+- In [04-core-tree-computations.md](04-core-tree-computations.md), we apply these traversal techniques to compute structural properties: maximum depth, tree diameter, subtree sums, and tree symmetry.

@@ -22,7 +22,7 @@ In previous weeks, we progressed through increasingly sophisticated data structu
 - **Stacks & Queues** (Week 6): Constrained linear entry and exit endpoints.
 - **Trees & Binary Search Trees** (Week 11): Hierarchical, $1 \to \text{many}$ branching relationships with strict constraints (exactly one root, no cycles, exactly one path between any two nodes).
 
-However, many of the most critical systems in modern engineering cannot be represented as strict hierarchies or linear chains:
+However, many real-world systems in software engineering cannot be represented as strict hierarchies or linear chains:
 - **Social Networks:** Friendships and follower graphs form arbitrary networks with mutual connections and dense clusters.
 - **Transportation & Logistics:** Airline flight routes, railway tracks, and road systems feature two-way roads, one-way streets, toll costs, and physical distances.
 - **The World Wide Web:** Web pages link to one another in an arbitrary web of directed URLs with millions of cycles.
@@ -156,7 +156,7 @@ The **degree** of a vertex $v$, denoted $\text{deg}(v)$, is the number of edges 
 - A vertex with $\text{deg}(v) = 0$ is an **isolated vertex**.
 - A vertex with $\text{deg}(v) = 1$ is a **pendant / leaf vertex**.
 
-### The Handshaking Lemma (First Theorem of Graph Theory)
+### The Handshaking Lemma
 In any undirected graph $G = (V, E)$, the sum of the degrees of all vertices is exactly twice the number of edges:
 $$\sum_{v \in V} \text{deg}(v) = 2|E|$$
 
@@ -165,8 +165,6 @@ $$\sum_{v \in V} \text{deg}(v) = 2|E|$$
 - When summing the degrees of all vertices, edge $e$ is counted exactly twice: once in $\text{deg}(u)$, and once in $\text{deg}(v)$.
 - Therefore, the total sum of degrees must equal $2 \times |E|$.
 
-**Important Corollary:** In any undirected graph, the number of vertices that have an **odd degree** must be **even**. (If there were an odd number of odd vertices, the sum of all degrees would be odd, contradicting $2|E|$).
-
 ---
 
 ### Degree in Directed Graphs
@@ -174,10 +172,6 @@ In a directed graph, edges have orientation, dividing degree into two independen
 1. **In-Degree ($\text{deg}^-(v)$):** The number of edges pointing **into** vertex $v$.
 2. **Out-Degree ($\text{deg}^+(v)$):** The number of edges pointing **out of** vertex $v$.
 3. **Total Degree:** $\text{deg}(v) = \text{deg}^-(v) + \text{deg}^+(v)$.
-
-**Directed Handshaking Invariant:**
-Every directed edge $(u, v)$ leaves one vertex and enters another. Therefore:
-$$\sum_{v \in V} \text{deg}^-(v) = \sum_{v \in V} \text{deg}^+(v) = |E|$$
 
 ---
 
@@ -303,10 +297,6 @@ degree_sum = sum(ug.degree(v) for v in ug.vertices)
 total_edges = len(ug.edges)
 assert degree_sum == 2 * total_edges  # 2 + 3 + 3 + 2 = 10 == 2 * 5!
 
-# Verify Handshaking Corollary: Odd degree vertices count must be even
-odd_vertices = [v for v in ug.vertices if ug.degree(v) % 2 != 0]
-assert len(odd_vertices) % 2 == 0  # Vertices 1 and 2 are odd -> count is 2 (even!)
-
 
 # -------------------------------------------------------------
 # Test 2: Directed Graph (Digraph) Degree Invariant
@@ -332,13 +322,6 @@ assert dg.out_degree(0) == 2
 assert dg.out_degree(1) == 1
 assert dg.out_degree(2) == 1
 assert dg.out_degree(3) == 0
-
-# Verify Directed Handshaking: sum(in_deg) == sum(out_deg) == |E|
-sum_in = sum(dg.in_degree(v) for v in dg.vertices)
-sum_out = sum(dg.out_degree(v) for v in dg.vertices)
-assert sum_in == 4
-assert sum_out == 4
-assert sum_in == sum_out == len(dg.edges)
 
 
 # -------------------------------------------------------------
@@ -396,4 +379,4 @@ In trees, every node is reachable from the root. In general graphs, vertices can
 - **Handshaking Lemma:** The sum of all vertex degrees in an undirected graph strictly equals $2|E|$.
 - The number of vertices with odd degree in an undirected graph is always **even**.
 - Maximum edge capacity is $\Theta(|V|^2)$. Real-world networks are predominantly **sparse** ($|E| \ll |V|^2$).
-- In [02-representations.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W13-graphs/02-representations.md), we explore how to store graphs in memory using **Adjacency Lists** versus **Adjacency Matrices**, analyzing their time and space trade-offs.
+- In [02-representations.md](02-representations.md), we explore how to store graphs in memory using **Adjacency Lists** versus **Adjacency Matrices**, analyzing their time and space trade-offs.

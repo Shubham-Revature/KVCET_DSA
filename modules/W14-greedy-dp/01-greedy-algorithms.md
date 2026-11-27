@@ -333,4 +333,4 @@ Most greedy algorithms require an initial sorting step (e.g., sorting by finish 
 - **Activity Selection:** Always sort by **earliest finish time** to maximize resource availability.
 - **Fractional Knapsack:** Solvable greedily by sorting by **value density ($v_i / w_i$)**.
 - When greedy choices fail to produce a global optimum (e.g., non-canonical Coin Change, 0/1 Knapsack), we must utilize **Dynamic Programming**.
-- In [02-dynamic-programming-the-idea.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W14-greedy-dp/02-dynamic-programming-the-idea.md), we introduce the core philosophy of **Dynamic Programming**: caching overlapping subproblems to achieve polynomial time solutions.
+- In [02-dynamic-programming-the-idea.md](02-dynamic-programming-the-idea.md), we introduce the core philosophy of **Dynamic Programming**: caching overlapping subproblems to achieve polynomial time solutions.

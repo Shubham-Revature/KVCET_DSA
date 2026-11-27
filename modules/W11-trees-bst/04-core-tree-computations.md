@@ -8,7 +8,7 @@ By the end of this topic, you will be able to:
 
 - Apply divide-and-conquer recursion to compute fundamental tree metrics: **Maximum Depth**, **Minimum Depth**, and **Subtree Node Count**.
 - Compute the **Diameter of a Binary Tree** in optimal $O(N)$ time by combining height calculation with global path tracking.
-- Implement **Invert / Mirror Binary Tree** recursively and iteratively by swapping child references.
+- Implement **Invert / Mirror Binary Tree** recursively by swapping child references.
 - Verify structural and value equivalence between trees (**Same Tree**) and test for reflectional symmetry (**Symmetric Tree**).
 - Solve root-to-leaf **Path Sum** problems by propagating remaining targets down recursive branches.
 - Analyze the time ($O(N)$) and auxiliary space ($O(H)$) complexity across balanced versus degenerate tree topologies.
@@ -17,7 +17,7 @@ By the end of this topic, you will be able to:
 
 ## Overview
 
-In [03-traversals.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W11-trees-bst/03-traversals.md), we explored how to visit every node in a binary tree systematically using Depth-First and Breadth-First search.
+In [03-traversals.md](03-traversals.md), we explored how to visit every node in a binary tree systematically using Depth-First and Breadth-First search.
 
 Once we can traverse a tree, we can solve complex structural queries. Binary trees possess **optimal substructure**: any query about a tree can be divided into identical subproblems on its left and right subtrees. A parent node collects the results from both subtrees, combines them with its own data, and returns the unified answer up the call stack.
 
@@ -68,6 +68,8 @@ The maximum depth is the number of nodes along the longest downward path from th
 - If `node is None`: depth is `0`.
 - Otherwise: $\text{depth}(\text{node}) = 1 + \max(\text{depth}(\text{node.left}), \text{depth}(\text{node.right}))$.
 
+**Note on Node vs. Edge Counting:** While file 01 defined tree height by counting *edges* (empty tree: -1, single node: 0), the maximum depth computation counts *nodes* along the path from the root to a leaf (empty tree: 0, single node: 1). Therefore, $\text{max\_depth} = \text{height} + 1$.
+
 ```python
 def max_depth(root):
     """
@@ -112,9 +114,9 @@ def min_depth(root):
 
 ## 3. The Diameter of a Binary Tree
 
-The **Diameter** (or width) of a binary tree is defined as the **length of the longest path between any two nodes** in the tree. The length is measured by the number of edges along the path.
+The **Diameter** of a binary tree is defined as the **length of the longest path between any two nodes** in the tree. The length is measured by the number of edges along the path.
 
-### Critical Insight: The Diameter Does Not Always Pass Through the Root
+### Note: The Diameter Does Not Always Pass Through the Root
 While the longest path often passes through the root (connecting the deepest leaf on the left with the deepest leaf on the right), it does not have to!
 
 ```text
@@ -206,37 +208,6 @@ def invert_tree_recursive(root):
     # Recurse on children
     invert_tree_recursive(root.left)
     invert_tree_recursive(root.right)
-
-    return root
-```
-
-### Iterative Inversion (BFS Queue)
-To avoid recursion stack overflow on deep trees, we can use a queue (or stack) to visit each node iteratively and swap its children:
-
-```python
-from collections import deque
-
-
-def invert_tree_iterative(root):
-    """
-    Inverts a binary tree iteratively using a BFS queue.
-    Time Complexity: O(N)
-    Auxiliary Space: O(W) where W is maximum tree width.
-    """
-    if root is None:
-        return None
-
-    queue = deque([root])
-    while queue:
-        node = queue.popleft()
-
-        # Swap children
-        node.left, node.right = node.right, node.left
-
-        if node.left is not None:
-            queue.append(node.left)
-        if node.right is not None:
-            queue.append(node.right)
 
     return root
 ```
@@ -524,4 +495,4 @@ The function `invert_tree_recursive` modifies the original tree in place. If cal
 - **Tree Inversion** swaps left and right children at every node ($O(N)$ time, $O(H)$ space).
 - **Symmetry Check** compares outer pairs (`t1.left`, `t2.right`) and inner pairs (`t1.right`, `t2.left`) simultaneously.
 - **Path Sum** requires verifying that the target sum terminates **strictly at a leaf node** (both children are `None`).
-- In [05-binary-search-tree.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W11-trees-bst/05-binary-search-tree.md), we introduce the **Binary Search Tree (BST)** invariant, enabling $O(\log N)$ search, insert, and delete operations.
+- In [05-binary-search-tree.md](05-binary-search-tree.md), we introduce the **Binary Search Tree (BST)** invariant, enabling $O(\log N)$ search, insert, and delete operations.

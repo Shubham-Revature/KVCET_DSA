@@ -1,4 +1,4 @@
-# Disjoint Set Union (Union-Find): Near-Constant Connectivity and Cycle Detection
+# Disjoint Set Union (Union-Find): Near-Constant Connectivity and Cycle Detection (Optional)
 
 ---
 
@@ -18,7 +18,7 @@ By the end of this topic, you will be able to:
 
 ## Overview
 
-In [03-breadth-first-search.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W13-graphs/03-breadth-first-search.md), we learned how to test whether two vertices are connected using BFS or DFS in $O(V + E)$ time.
+In [03-breadth-first-search.md](03-breadth-first-search.md), we learned how to test whether two vertices are connected using BFS or DFS in $O(V + E)$ time.
 
 However, consider a dynamic scenario where edges are added **one by one over time**, and between additions, we must repeatedly answer connectivity queries:
 - *Query:* "Are computer A and computer B currently able to communicate?"
@@ -127,7 +127,7 @@ Before Path Compression:                 After find(4):
 ```
 
 ### Path Compression Implementation
-With recursion, path compression is implemented in a single elegant line:
+With recursion, path compression can be implemented concisely:
 
 ```python
 def find(self, x):
@@ -139,29 +139,12 @@ def find(self, x):
 
 ---
 
-## 5. The Inverse Ackermann Function $\alpha(N)$
+## 5. Time Complexity: Near-Constant Runtime
 
-When both **Union by Rank** and **Path Compression** are combined, the amortized time complexity per operation is:
-$$\Theta(\alpha(N))$$
-Where $\alpha(N)$ is the **Inverse Ackermann Function**.
+When both **Union by Rank** and **Path Compression** are combined, the amortized time complexity per operation is bounded by $O(\alpha(N))$, where $\alpha(N)$ is the **Inverse Ackermann Function**.
 
-### How Fast Does Ackermann Grow?
-The Ackermann function $A(m, n)$ is one of the fastest-growing mathematical functions in computer science:
-- $A(1, 1) = 3$
-- $A(2, 2) = 7$
-- $A(3, 3) = 61$
-- $A(4, 2) = 2^{65536} - 3 \approx 10^{19729}$ (a number with nearly 20,000 decimal digits!)
-
-### How Slow Does $\alpha(N)$ Grow?
-The inverse function $\alpha(N)$ is the value $k$ such that $A(k, k) \ge N$:
-- For $N = 4$: $\alpha(N) = 1$
-- For $N = 61$: $\alpha(N) = 2$
-- For $N = 10^{19729}$: $\alpha(N) \le 4$
-
-Because the total number of atoms in the observable universe is estimated at approximately $10^{80}$, in any physical computer system:
-$$\alpha(N) \le 4$$
-For all practical computational purposes, **$\alpha(N)$ is a constant $\le 4$**.
-Every `find` and `union` operation executes in **effectively instantaneous $O(1)$ amortized time**.
+For all physically realizable input sizes, $\alpha(N) \le 4$. Therefore, with both optimizations applied, `find` and `union` operations run in near-constant amortized time:
+$$O(\alpha(N)) \approx O(1)$$
 
 ---
 
@@ -333,7 +316,7 @@ print("All Union-Find algorithms and applications verified successfully!")
 ### 1. Linking Children Instead of Roots in `union`
 A common bug is writing `parent[x] = y` instead of updating the set representatives:
 ```python
-# SEVERE BUG:
+# Bug:
 self.parent[x] = y  # Only links node x, leaving x's entire subtree behind!
 
 # CORRECT:
@@ -354,4 +337,4 @@ Union-Find assumes edges are symmetric and bidirectional. If edge $0 \to 1$ and 
 - **Path Compression:** Flattens trees during `find`, updating nodes to point directly to the root.
 - Combining both optimizations achieves an amortized operational time of **$O(\alpha(N)) \approx O(1)$**, effectively constant for all physical datasets.
 - Ideal for **Dynamic Connectivity**, **Undirected Cycle Detection**, and **Kruskal's Minimum Spanning Tree**.
-- In [07-shortest-paths.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W13-graphs/07-shortest-paths.md), we explore single-source shortest paths on **weighted graphs**, implementing **Dijkstra's Algorithm** via min-heaps.
+- In [07-shortest-paths.md](07-shortest-paths.md), we explore single-source shortest paths on **weighted graphs**, implementing **Dijkstra's Algorithm** via min-heaps.

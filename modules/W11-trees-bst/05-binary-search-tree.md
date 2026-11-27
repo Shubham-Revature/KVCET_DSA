@@ -190,7 +190,7 @@ def insert_iterative(root, val):
 
 ## 4. Deleting from a BST (The 3 Cases)
 
-Deleting a node from a BST is the most sophisticated operation because the BST ordering invariant must be preserved after removal.
+Deleting a node from a BST requires careful handling because the BST ordering invariant must be preserved after removal.
 
 Finding the node to delete takes $O(H)$ time. Once found, deletion splits into three structural cases:
 
@@ -317,9 +317,9 @@ def is_valid_bst(root):
 
 ---
 
-## 6. Finding In-order Successor and Predecessor
+## 6. (Optional) Finding In-order Successor and Predecessor
 
-Finding the next element in sorted order is a frequent operation in database query engines:
+Finding the next element in sorted order is useful when traversing elements sequentially:
 
 ```python
 def inorder_successor(root, target_val):
@@ -387,7 +387,7 @@ When keys are inserted in **sorted order** (e.g., `1, 2, 3, 4, 5, 6`), each new 
 ```
 In this skewed state, search time degrades from $O(\log N)$ to $O(N)$, eliminating the performance advantage over a standard linked list!
 
-**Solution:** In advanced computer science, self-balancing binary search trees (such as **AVL Trees** and **Red-Black Trees**) execute tree rotations during insertion and deletion to enforce a balanced height $H \le 2 \log_2 N$, guaranteeing worst-case $O(\log N)$ operations.
+Self-balancing trees (such as AVL Trees and Red-Black Trees) fix this by rebalancing during insertions and deletions, but they are not covered in this course.
 
 ---
 
@@ -515,7 +515,7 @@ print("All Binary Search Tree operations and assertions verified successfully!")
 ## 9. Common Pitfalls and Clarifications
 
 ### 1. The Duplicate Keys Ambiguity
-Standard BST theory assumes strictly distinct keys. If duplicate values are allowed, you must define whether duplicates go strictly left ($x \le \text{node}$) or strictly right ($x \ge \text{node}$), and maintain this consistency in search, insert, and delete.
+Standard BST theory assumes strictly distinct keys. If duplicate values are allowed, you must define whether duplicates go left ($x \le \text{node}$) or right ($x \ge \text{node}$), and maintain this consistency in search, insert, and delete.
 
 ### 2. Forgetting to Re-link Subtrees in Deletion
 When deleting a node recursively, remember to assign the returned node back to the parent:
@@ -542,4 +542,4 @@ Do not simply set `root.right = None`; that would drop the entire right subtree!
 - **Search** and **Insert** take $O(H)$ time by pruning half the remaining tree at each comparison.
 - **Deletion** resolves across 3 structural cases: leaf (detach), 1 child (bypass), and 2 children (replace with in-order successor and delete successor).
 - **Validation** requires propagating an open bounding interval $(low, high)$ downward to catch non-local violations.
-- In [06-trees-bst-practice.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W11-trees-bst/06-trees-bst-practice.md), we synthesize these concepts across a curated problem set of classic interview challenges.
+- In [06-trees-bst-practice.md](06-trees-bst-practice.md), we synthesize these concepts across a curated problem set of classic interview challenges.

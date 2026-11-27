@@ -153,7 +153,7 @@ fib(15) = 610 computed in 1973 recursive calls.
 ## Common Mistakes
 
 - **Using Tree Recursion When Linear Recursion or Iteration Suffices:** Beginners sometimes apply tree recursion indiscriminately. A linear loop or simple mathematical accumulator handles simple counting in $O(N)$ time with $O(1)$ memory. Save tree recursion for problems that inherently branch, such as tree and graph traversals.
-- **Neglecting Subproblem Redundancy:** Recomputing identical subproblems across branches is the sole reason naive Fibonacci is slow. In the very next lesson ([03-memoisation.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W07-recursion-backtracking/03-memoisation.md)), and later in Week 14 (Dynamic Programming), we explore **Memoization**—caching previous results in a dictionary so each subproblem is evaluated only once, transforming $O(2^N)$ into $O(N)$ linear time.
+- **Neglecting Subproblem Redundancy:** Recomputing identical subproblems across branches is the sole reason naive Fibonacci is slow. In the very next lesson ([03-memoisation.md](03-memoisation.md)), and later in Week 14 (Dynamic Programming), we explore **Memoization**—caching previous results in a dictionary so each subproblem is evaluated only once, transforming $O(2^N)$ into $O(N)$ linear time.
 
 ---
 

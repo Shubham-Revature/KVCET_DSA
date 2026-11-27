@@ -1,4 +1,4 @@
-# Topological Sort: Directed Acyclic Graphs and Dependency Resolution
+# Topological Sort: Directed Acyclic Graphs and Dependency Resolution (Optional)
 
 ---
 
@@ -17,7 +17,7 @@ By the end of this topic, you will be able to:
 
 ## Overview
 
-In [04-depth-first-search.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W13-graphs/04-depth-first-search.md), we analyzed directed cycles and the three-color algorithm.
+In [04-depth-first-search.md](04-depth-first-search.md), we analyzed directed cycles and the three-color algorithm.
 
 In software engineering, whenever tasks, compilation targets, or software modules possess **precedence constraints** (e.g., "Task A must complete before Task B can begin", or "Library X depends on Library Y"), the system forms a directed graph:
 - If that graph contains a directed cycle (Module A depends on Module B, and Module B depends on Module A), the system is deadlocked: neither module can be compiled first.
@@ -162,7 +162,7 @@ When DFS traverses a DAG, it dives down paths until it reaches a node with no un
 - By recording each vertex when it finishes its recursive exploration (post-order) and then reversing the resulting list, we obtain a valid topological sort.
 
 ### Integrating the Three-Color Cycle Detection
-To detect cycles, we use the `WHITE` / `GRAY` / `BLACK` states from [04-depth-first-search.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W13-graphs/04-depth-first-search.md):
+To detect cycles, we use the `WHITE` / `GRAY` / `BLACK` states from [04-depth-first-search.md](04-depth-first-search.md):
 - If DFS encounters a `GRAY` neighbor, a directed cycle exists: abort and return `[]`.
 
 ```python
@@ -382,4 +382,4 @@ In production code, do not delete vertices from the input dictionary. Kahn's alg
 - **Kahn's Algorithm (BFS):** Processes sources ($\text{in-degree} == 0$) iteratively. Detects cycles if $\text{len}(\text{result}) < |V|$.
 - **DFS Post-Order Reversal:** Explores to sinks, records finished nodes, and reverses. Detects cycles using the 3-color state machine.
 - Both algorithms execute in strictly linear **$O(V + E)$ time** and **$O(V)$ space**.
-- In [06-union-find.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W13-graphs/06-union-find.md), we explore the **Disjoint Set Union (Union-Find)** data structure, enabling near-constant time cycle detection and dynamic component connectivity.
+- In [06-union-find.md](06-union-find.md), we explore the **Disjoint Set Union (Union-Find)** data structure, enabling near-constant time cycle detection and dynamic component connectivity.

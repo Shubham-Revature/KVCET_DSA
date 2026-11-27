@@ -17,7 +17,7 @@ By the end of this topic, you will be able to:
 
 ## Overview
 
-In [Week 7 (Recursion & Backtracking)](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W07-recursion-backtracking/03-memoisation.md), we introduced the intuition behind caching repeated computations. We now elevate memoization into a formal algorithmic paradigm: **Top-Down Dynamic Programming**.
+In [Week 7 (Recursion & Backtracking)](../W07-recursion-backtracking/03-memoisation.md), we introduced the intuition behind caching repeated computations. We now elevate memoization into a formal algorithmic paradigm: **Top-Down Dynamic Programming**.
 
 The term **Top-Down** describes the execution trajectory of the algorithm:
 1. We invoke the solver with the **original, full-scale problem** at the "top" of the conceptual hierarchy (e.g., solve for index $N$ or a full string of length $L$).
@@ -149,9 +149,9 @@ def knapsack_memo(weights, values, capacity):
 
 ---
 
-## 3. Built-in Python Caching: `@functools.lru_cache`
+## 3. Built-in Python Caching: `@functools.lru_cache` (Quick Recap)
 
-Python provides first-class support for function memoization in its standard `functools` module via `@lru_cache` and `@cache`.
+As introduced in [Week 7 (Memoisation)](../W07-recursion-backtracking/03-memoisation.md), Python's `functools` provides `@lru_cache(maxsize=None)` and `@cache` to automatically memoize recursive functions based on argument values:
 
 ```python
 from functools import lru_cache
@@ -165,57 +165,21 @@ def fib_decorator(n: int) -> int:
     return fib_decorator(n - 1) + fib_decorator(n - 2)
 ```
 
-### Critical Rules When Using `@lru_cache`
-
-1. **Always Set `maxsize=None` in Competitive Programming / DSA:**
-   By default, `@lru_cache(maxsize=128)` only keeps the 128 most recently used return values. For DP problems where $N > 128$, older subproblem answers will be evicted from the cache, causing silent exponential recomputations! Always pass `maxsize=None` (or use `@functools.cache` in Python 3.9+) to permit unbounded caching.
-2. **All Arguments Must Be Hashable:**
-   Python uses a dictionary under the hood where the function arguments form the key. Passing mutable arguments (such as `list` or `set`) will raise a `TypeError: unhashable type: 'list'`. Convert lists to immutable `tuple`s before passing them to cached functions.
-3. **Inspect Cache Statistics:**
-   You can inspect cache efficiency using `fib_decorator.cache_info()`:
-   ```text
-   CacheInfo(hits=48, misses=51, maxsize=None, currsize=51)
-   ```
-   For $N = 50$, exactly 51 states were computed (misses), and 48 were retrieved from the cache (hits)!
+Remember that all cached function arguments must be hashable (use immutable tuples instead of lists), and `maxsize=None` ensures older DP subproblems are not evicted during execution.
 
 ---
 
-## 4. The Achilles' Heel of Top-Down: Recursion Call Stack Limits
+## 4. Considerations: Recursion Depth Limits
 
-While top-down DP is elegant and intuitive, it suffers from a fundamental systems-level constraint: **the hardware and interpreter call stack**.
+While top-down DP is intuitive and directly mirrors recurrence relations, it relies on Python's call stack.
 
-Every time a function calls itself, the operating system allocates a **stack frame** storing:
-- Return address (program counter).
-- Local variables and arguments.
-- Frame pointer and register states.
-
-### The Python Recursion Limit
-
-To protect against unbounded recursion and C-level stack overflows, Python enforces an internal recursion depth limit:
-
-```python
-import sys
-print(sys.getrecursionlimit())  # Typically 1000 in standard CPython
-```
-
-If your DP state graph requires a dependency chain deeper than 1,000 calls (for instance, solving `fib(2000)` or a linear array problem of size $10,000$), Python will immediately terminate execution:
+In CPython, `sys.getrecursionlimit()` defaults to around 1,000 calls. If a subproblem dependency chain exceeds this depth (for example, a linear recursion with $N \ge 1,000$), Python raises a `RecursionError`:
 
 ```text
 RecursionError: maximum recursion depth exceeded while calling a Python object
 ```
 
-### Can We Just Increase `sys.setrecursionlimit()`?
-
-```python
-import sys
-sys.setrecursionlimit(200000)
-```
-
-While increasing the limit allows deeper recursion for competitive programming on Linux, it is dangerous in production:
-1. Each stack frame consumes memory. A stack depth of $100,000$ can consume tens of megabytes of stack memory.
-2. If the OS thread stack size (typically 1MB to 8MB) is exceeded, Python will **crash hard** with a native Segmentation Fault (`SIGSEGV`), bypassing Python's exception handling entirely.
-
-**Key Rule:** For linear state problems where $N \ge 10^4$, **Bottom-Up Tabulation (File 04)** is mandatory to eliminate stack overflow risk.
+While `sys.setrecursionlimit()` can be increased for specific competitions, **Bottom-Up Tabulation (File 04)** is safer for deep state chains ($N \ge 1,000$), as it runs iteratively in a standard loop without consuming call stack frames.
 
 ---
 
@@ -455,4 +419,4 @@ graph LR
     end
 ```
 
-In the next topic, [04-tabulation-bottom-up.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W14-greedy-dp/04-tabulation-bottom-up.md), we explore the **Bottom-Up (Tabulation)** approach, eliminating recursion entirely through iterative table filling and learning how to compress memory footprints from $O(N)$ down to $O(1)$.
+In the next topic, [04-tabulation-bottom-up.md](04-tabulation-bottom-up.md), we explore the **Bottom-Up (Tabulation)** approach, eliminating recursion entirely through iterative table filling and learning how to compress memory footprints from $O(N)$ down to $O(1)$.

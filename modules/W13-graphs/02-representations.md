@@ -17,7 +17,7 @@ By the end of this topic, you will be able to:
 
 ## Overview
 
-In [01-graph-fundamentals.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W13-graphs/01-graph-fundamentals.md), we defined a Graph mathematically as an abstract set of vertices $V$ and connecting edges $E$.
+In [01-graph-fundamentals.md](01-graph-fundamentals.md), we defined a Graph mathematically as an abstract set of vertices $V$ and connecting edges $E$.
 
 To process a graph computationally, we must translate this mathematical definition into an efficient concrete memory layout. The choice of representation dictates the asymptotic runtime of all downstream graph algorithms:
 - An algorithm that iterates over a node's neighbors runs in **$O(\text{deg}(u))$** time with an Adjacency List, but degrades to **$O(V)$** with an Adjacency Matrix.
@@ -74,7 +74,7 @@ u=3 [   0,    1,    1,    0   ]
 4. **Weighted Graphs:** Instead of storing `1`, `M[u][v]` stores the edge weight $w(u, v)$. Non-existent edges are indicated using `float('inf')` or `None`.
 
 ### Python Allocation: The Shallow Copy Trap
-Recall from [Week 3 (Arrays)](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W03-arrays/05-2d-arrays-and-matrices.md) that creating 2D matrices using multiplication copies references rather than allocating new lists:
+Recall from [Week 3 (Arrays)](../W03-arrays/05-2d-arrays-and-matrices.md) that creating 2D matrices using multiplication copies references rather than allocating new lists:
 
 ```python
 # BUG: Every row is an alias of the exact same list in memory!
@@ -388,6 +388,6 @@ If a competitive programming problem specifies $V = 10^5$ vertices and $E = 2 \t
 ## Key Takeaways
 
 - **Adjacency Matrix:** $O(V^2)$ space, $O(1)$ edge query, $O(V)$ neighbor scan. Optimal for **dense graphs** ($|E| \approx |V|^2$) or small vertex universes ($V \le 2,000$).
-- **Adjacency List:** $O(V + E)$ space, $O(\text{deg}(u))$ neighbor scan. The **universal industry standard** for sparse graphs.
+- **Adjacency List:** $O(V + E)$ space, $O(\text{deg}(u))$ neighbor scan. The standard choice for sparse graphs.
 - **Edge List:** $O(E)$ space; ideal for global edge-processing algorithms (Kruskal's MST, Bellman-Ford).
-- In [03-breadth-first-search.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W13-graphs/03-breadth-first-search.md), we build on adjacency lists to implement **Breadth-First Search (BFS)**, solving unweighted shortest path queries and connected component detection.
+- In [03-breadth-first-search.md](03-breadth-first-search.md), we build on adjacency lists to implement **Breadth-First Search (BFS)**, solving unweighted shortest path queries and connected component detection.

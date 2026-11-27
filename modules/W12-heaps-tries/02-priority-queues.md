@@ -17,7 +17,7 @@ By the end of this topic, you will be able to:
 
 ## Overview
 
-In [Week 6 (Stacks & Queues)](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W06-stacks-queues-window/), we implemented the standard Queue data structure. A standard queue enforces a strict **First-In, First-Out (FIFO)** arrival policy: the element that arrives first is guaranteed to be serviced first.
+In [Week 6 (Stacks & Queues)](../W06-stacks-queues-window/01-stack-adt.md), we implemented the standard Queue data structure. A standard queue enforces a strict **First-In, First-Out (FIFO)** arrival policy: the element that arrives first is guaranteed to be serviced first.
 
 However, in many real-world computing environments, items have unequal urgency:
 - In an emergency department triage system, a patient suffering a cardiac arrest must be treated ahead of patients with minor injuries, regardless of arrival order.
@@ -26,7 +26,7 @@ However, in many real-world computing environments, items have unequal urgency:
 
 A **Priority Queue** decouples the removal order from arrival time. Each element is paired with a numerical priority, and the element with the highest (or lowest) priority is always dequeued first.
 
-Having built binary heaps from first principles in [01-heaps.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W12-heaps-tries/01-heaps.md), we now examine how heaps implement the Priority Queue ADT and explore Python's high-performance standard library module: **`heapq`**.
+Having built binary heaps from first principles in [01-heaps.md](01-heaps.md), we now examine how heaps implement the Priority Queue ADT and explore Python's high-performance standard library module: **`heapq`**.
 
 ---
 
@@ -298,7 +298,7 @@ assert dispatched == [103, 104, 105, 102, 101]
 
 ---
 
-## 6. Comprehensive Verification and Edge Cases
+## 5. Comprehensive Verification and Edge Cases
 
 ```python
 import heapq
@@ -416,7 +416,7 @@ If an item is already inside a heapified list and you mutate its priority field 
 ### 3. `queue.PriorityQueue` vs. `heapq`
 Python also provides `queue.PriorityQueue` in the standard library.
 - `queue.PriorityQueue` is a synchronized, thread-safe wrapper built on `heapq` using threading locks.
-- For single-threaded algorithmic problems and competitive programming, always use **`heapq`** directly; it avoids synchronization locking overhead and runs up to $10\times$ faster.
+- For single-threaded algorithmic problems and competitive programming, always use **`heapq`** directly; it has no locking overhead.
 
 ---
 
@@ -426,4 +426,4 @@ Python also provides `queue.PriorityQueue` in the standard library.
 - A **Binary Heap** provides optimal performance: $O(\log N)$ push/pop and $O(1)$ peek with zero pointer overhead.
 - Python's standard library **`heapq`** implements min-heap operations directly on standard lists.
 - To store objects safely without `TypeError`, use the **3-tuple pattern: `(priority, counter, item)`**, which simultaneously provides stable FIFO tie-breaking.
-- In [03-heap-problem-patterns.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W12-heaps-tries/03-heap-problem-patterns.md), we apply heaps to solve classic algorithmic challenges: **Heapsort** (transferred from Week 9), **Top-K Frequent Elements**, and **Merging K Sorted Lists**.
+- In [03-heap-problem-patterns.md](03-heap-problem-patterns.md), we apply heaps to solve classic algorithmic challenges: **Heapsort** (transferred from Week 9), **Top-K Frequent Elements**, and **Merging K Sorted Lists**.

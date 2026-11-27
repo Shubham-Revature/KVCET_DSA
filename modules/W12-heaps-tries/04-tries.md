@@ -17,7 +17,7 @@ By the end of this topic, you will be able to:
 
 ## Overview
 
-In [Week 10 (Hashing)](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W10-hashing/), we used Hash Tables to achieve expected $O(1)$ lookups for string keys. However, Hash Tables exhibit a critical weakness: **they have no concept of character prefixes or structural ordering**.
+In [Week 10 (Hashing)](../W10-hashing/01-direct-access-and-hash-functions.md), we used Hash Tables to achieve expected $O(1)$ lookups for string keys. However, Hash Tables exhibit a limitation: **they have no concept of character prefixes or structural ordering**.
 
 Consider the following common string queries:
 - *Autocomplete:* What are all the words in the dictionary that begin with `"inter"`?
@@ -175,36 +175,37 @@ Deleting "cart" from ["car", "cart"]:
 def delete(root, word):
     """
     Deletes word from the Trie and prunes unused child nodes.
+    Returns True if word was found and deleted, False otherwise.
     Time Complexity: O(L)
     Auxiliary Space: O(L) recursion stack
     """
-    def _delete_helper(node, word, depth):
+    found = False
+
+    def _delete_helper(node, depth):
+        nonlocal found
         if node is None:
             return False
 
-        # Base case: reached the end of the word
         if depth == len(word):
             if not node.is_end_of_word:
-                return False  # Word was not present
-            node.is_end_of_word = False  # Unmark word
-            # If node has no other children, it can be pruned
+                return False
+            node.is_end_of_word = False
+            found = True
             return len(node.children) == 0
 
         ch = word[depth]
         if ch not in node.children:
             return False
 
-        should_prune_child = _delete_helper(node.children[ch], word, depth + 1)
-
-        # If child can be pruned, remove it from parent dictionary
+        should_prune_child = _delete_helper(node.children[ch], depth + 1)
         if should_prune_child:
             del node.children[ch]
-            # Current node can also be pruned if it has no other children and is not an end of another word
             return len(node.children) == 0 and not node.is_end_of_word
 
         return False
 
-    return _delete_helper(root, word, 0)
+    _delete_helper(root, 0)
+    return found
 ```
 
 ---
@@ -274,25 +275,30 @@ class Trie:
         Deletes word from the trie with node pruning.
         Returns True if word was found and deleted, False otherwise.
         """
-        def _delete(node, word, depth):
+        found = False
+
+        def _delete(node, depth):
+            nonlocal found
             if depth == len(word):
                 if not node.is_end_of_word:
                     return False
                 node.is_end_of_word = False
+                found = True
                 return len(node.children) == 0
 
             ch = word[depth]
             if ch not in node.children:
                 return False
 
-            should_prune = _delete(node.children[ch], word, depth + 1)
+            should_prune = _delete(node.children[ch], depth + 1)
             if should_prune:
                 del node.children[ch]
                 return len(node.children) == 0 and not node.is_end_of_word
 
             return False
 
-        return _delete(self.root, word, 0)
+        _delete(self.root, 0)
+        return found
 ```
 
 ---
@@ -398,4 +404,4 @@ While Tries eliminate duplicate prefixes, each Python `TrieNode` is an independe
 - Nodes share common prefixes, enabling fast prefix verification.
 - **`insert`**, **`search`**, and **`starts_with`** run in strictly **$O(L)$ time**, independent of the total number of words $N$ in the dictionary.
 - The **`is_end_of_word` flag** distinguishes full words from intermediate prefixes.
-- In [05-trie-applications.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W12-heaps-tries/05-trie-applications.md), we build on this architecture to implement **Autocomplete**, **Longest Common Prefix**, and **Wildcard Pattern Matching**.
+- In [05-trie-applications.md](05-trie-applications.md), we build on this architecture to implement **Autocomplete**, **Longest Common Prefix**, and **Wildcard Pattern Matching**.

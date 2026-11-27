@@ -17,9 +17,9 @@ By the end of this topic, you will be able to:
 
 ## Overview
 
-In [Week 11 (Trees & BST)](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W11-trees-bst/), we studied Binary Search Trees. In a BST, keys are organized with total left-to-right ordering, enabling logarithmic search for any arbitrary value. However, maintaining this total order requires complex pointer structures and balancing rebalancing routines (such as rotations in AVL or Red-Black trees).
+In [Week 11 (Trees & BST)](../W11-trees-bst/01-tree-terminology.md), we studied Binary Search Trees. In a BST, keys are organized with total left-to-right ordering, enabling logarithmic search for any arbitrary value. However, maintaining this total order requires complex pointer structures and balancing rebalancing routines (such as rotations in AVL or Red-Black trees).
 
-In many mission-critical systems, we do not need to search for arbitrary values. Instead, we only need instant access to the **extreme value**:
+In many systems, we do not need to search for arbitrary values. Instead, we only need instant access to the **extreme value**:
 - In operating system schedulers, the CPU must always execute the thread with the highest priority.
 - In network packet routers, packets with emergency quality-of-service flags must be processed first.
 - In shortest-path algorithms (such as **Dijkstra's Algorithm** in Week 13), the algorithm must repeatedly inspect the unvisited node with the smallest cumulative distance.
@@ -72,7 +72,7 @@ A binary heap must be a **Complete Binary Tree**:
   $$\text{key}(\text{parent}(u)) \ge \text{key}(u)$$
   The largest element in the entire heap always resides at the root.
 
-### Critical Distinction: Heap vs. Binary Search Tree (BST)
+### Key Differences: Heap vs. Binary Search Tree (BST)
 
 | Feature | Binary Search Tree (BST) | Binary Heap |
 |---|---|---|
@@ -462,7 +462,7 @@ print("All Binary Heap tests and assertions passed successfully!")
 Printing `heap.heap` displays the underlying array:
 ```python
 h = MinHeap([5, 1, 8, 3, 2])
-print(h.heap)  # Output: [1, 2, 8, 5, 3]
+print(h.heap)  # Output: [1, 2, 8, 3, 5]
 ```
 Notice that `[1, 2, 8, 5, 3]` is **not a sorted array**! The heap invariant only enforces parent-child ordering along vertical branches. Only the root (`index 0`) is guaranteed to be the global minimum. To obtain sorted output, you must repeatedly call `pop()`.
 
@@ -487,4 +487,4 @@ In a Min-Heap, you must identify which of the two children is **smaller**, and s
 - Stored implicitly in a flat array: $\text{left} = 2i + 1$, $\text{right} = 2i + 2$, $\text{parent} = (i - 1) // 2$.
 - **`peek()`** runs in $O(1)$ time; **`push()`** and **`pop()`** run in $O(\log N)$ time via `_sift_up` and `_sift_down`.
 - Bottom-up **`heapify`** builds a heap from an arbitrary array in **strictly linear $O(N)$ time**.
-- In [02-priority-queues.md](file:///c:/Users/ShubhamGaikwad/Desktop/AI%20Academy/Content%20Creation/KVCET_DSA/modules/W12-heaps-tries/02-priority-queues.md), we transition from raw heaps to the **Priority Queue Abstract Data Type**, exploring Python's built-in `heapq` module and real-world task scheduling.
+- In [02-priority-queues.md](02-priority-queues.md), we transition from raw heaps to the **Priority Queue Abstract Data Type**, exploring Python's built-in `heapq` module and real-world task scheduling.
